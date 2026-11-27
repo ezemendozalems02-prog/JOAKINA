@@ -32,12 +32,15 @@ export default function Galeria() {
   return (
     <>
       <PageHero eyebrow="Galería" title="Sushi art" image={data.images.experience1} />
-      <nav className="tabs" aria-label="Filtrar fotos">
-        <div className="tabs__inner">
-          {cats.map((c) => <button key={c} className={cat === c ? 'is-on' : ''} onClick={() => { setCat(c); setIndex(null) }}>{c}</button>)}
-        </div>
-      </nav>
+      {photos.length > 0 && (
+        <nav className="tabs" aria-label="Filtrar fotos">
+          <div className="tabs__inner">
+            {cats.map((c) => <button key={c} className={cat === c ? 'is-on' : ''} onClick={() => { setCat(c); setIndex(null) }}>{c}</button>)}
+          </div>
+        </nav>
+      )}
       <section className="section">
+        {photos.length === 0 && <p className="gallery__soon">Muy pronto, las fotos de nuestros platos.</p>}
         <div className="wrap gallery">
           {shown.map((photo, i) => (
             <button key={photo.id} className={`gallery__item gallery__item--${(i % 6) + 1}`} onClick={() => setIndex(i)} aria-label={`Ampliar ${photo.title}`}>

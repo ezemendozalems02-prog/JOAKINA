@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu as MenuIcon, ShoppingBag, X } from 'lucide-react'
 import Logo from './Logo'
 import { useCart } from '../context/CartContext'
+import { useSite } from '../context/SiteContext'
 
-const links = [
+const ALL_LINKS = [
   { label: 'Inicio', to: '/' },
   { label: 'Carta', to: '/menu' },
   { label: 'Pedir online', to: '/takeaway' },
@@ -31,6 +32,9 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [openFor, setOpenFor] = useState(null)
   const { pathname } = useLocation()
+  // La galería aparece en el menú sólo cuando tiene fotos visibles.
+  const hasPhotos = useSite().data.gallery.some((p) => p.visible !== false)
+  const links = ALL_LINKS.filter((l) => l.to !== '/galeria' || hasPhotos)
   // El menú queda abierto sólo en la ruta donde se abrió: navegar lo cierra.
   const open = openFor === pathname
 

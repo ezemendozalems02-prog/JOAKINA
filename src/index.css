@@ -493,6 +493,10 @@ h2 em, h1 em { color: var(--gold); font-weight: 400; }
 .addons li b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) { .addons li label { min-height: 44px; } .addons__toggle { min-height: 44px; } }
 
+/* Sin fotos todavía: la galería avisa y los combinados usan un reemplazo más bajo */
+.gallery__soon { padding: 0 16px 24px; text-align: center; font-family: var(--serif); font-size: clamp(24px, 4vw, 34px); font-style: italic; color: var(--muted); }
+.combo__media:has(.photo--empty) { aspect-ratio: 16 / 9; }
+
 /* Banners de portada */
 .banners { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .banner { position: relative; display: flex; align-items: flex-end; min-height: 260px; overflow: hidden; border: 1px solid var(--line); background: var(--coal); color: var(--ivory); }

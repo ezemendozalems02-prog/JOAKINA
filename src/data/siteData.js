@@ -1,7 +1,7 @@
 import { PAYMENTS, PAYMENT_NOTE, catalogToMenu } from './catalog.js'
 
 /** Cambia cuando cambia la estructura de la carta: descarta cartas viejas guardadas en el navegador. */
-export const CATALOG_VERSION = 2
+export const CATALOG_VERSION = 3
 
 export const DEFAULT_DATA = {
   catalogVersion: CATALOG_VERSION,
@@ -54,12 +54,13 @@ export const DEFAULT_DATA = {
 
   menu: catalogToMenu(),
 
+  // Las fotos de muestra quedan ocultas hasta tener fotos reales del local (se activan o reemplazan desde el panel).
   gallery: [
-    { id: 'g1', src: '/img/gal-1.webp', title: 'Niguiris', cat: 'Sushi', visible: true },
-    { id: 'g2', src: '/img/gal-2.webp', title: 'Rolls de salmón', cat: 'Sushi', visible: true },
-    { id: 'g3', src: '/img/gal-3.webp', title: 'Bandeja para compartir', cat: 'Combinados', visible: true },
-    { id: 'g4', src: '/img/gal-4.webp', title: 'Selección de sushi', cat: 'Combinados', visible: true },
-    { id: 'g5', src: '/img/gal-5.webp', title: 'Rolls rebozados', cat: 'Sushi', visible: true },
-    { id: 'g6', src: '/img/gal-6.webp', title: 'Salmón a la plancha', cat: 'Cocina', visible: true },
+    { id: 'g1', src: '/img/gal-1.webp', title: 'Niguiris', cat: 'Sushi', visible: false },
+    { id: 'g2', src: '/img/gal-2.webp', title: 'Rolls de salmón', cat: 'Sushi', visible: false },
+    { id: 'g3', src: '/img/gal-3.webp', title: 'Bandeja para compartir', cat: 'Combinados', visible: false },
+    { id: 'g4', src: '/img/gal-4.webp', title: 'Selección de sushi', cat: 'Combinados', visible: false },
+    { id: 'g5', src: '/img/gal-5.webp', title: 'Rolls rebozados', cat: 'Sushi', visible: false },
+    { id: 'g6', src: '/img/gal-6.webp', title: 'Salmón a la plancha', cat: 'Cocina', visible: false },
   ],
 }
