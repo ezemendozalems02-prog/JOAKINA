@@ -13,6 +13,10 @@ export const splitList = (value) =>
 /** Las fotos de /img/ tienen versiones de 480px (y 900px las anchas) para celulares. */
 const WIDE = ['/img/hero.webp', '/img/reservas.webp']
 export const imageSrcSet = (src) => {
+  // Fotos de productos en Storage: se suben en dos tamaños (…-1200.webp y …-480.webp).
+  if (src?.includes('/storage/v1/object/public/media/') && src.endsWith('-1200.webp')) {
+    return `${src.replace(/-1200\.webp$/, '-480.webp')} 480w, ${src} 1200w`
+  }
   if (!src?.startsWith('/img/')) return undefined
   const small = `${src.replace('.webp', '-480.webp')} 480w`
   if (WIDE.includes(src)) return `${small}, ${src.replace('.webp', '-900.webp')} 900w, ${src} 2000w`

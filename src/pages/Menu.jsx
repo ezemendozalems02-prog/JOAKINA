@@ -12,7 +12,7 @@ const TAB_OFFSET = 150
 export default function Menu() {
   const { data } = useSite()
   const { hash } = useLocation()
-  useTitle('Carta', 'Carta de Joakina Sushi Art: sushi tradicional, rolls especiales, entradas, platos principales, adicionales y combinados, con precios.')
+  useTitle('Carta', 'Carta de Joakina Sushi Art: entradas, sushi clásico, rolls especiales y calientes, niguiris, geishas, combinados y platos principales.')
 
   const categories = useMemo(() => Object.entries(data.menu).filter(([, value]) => value.active !== false)
     .map(([key, value]) => ({ key, ...value, items: value.items.filter((i) => i.visible !== false) }))
@@ -24,6 +24,13 @@ export default function Menu() {
     const el = document.getElementById(key)
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - TAB_OFFSET + 30, behavior: 'smooth' })
   }
+
+  // En celular la fila de pestañas se desplaza para que la sección actual quede a la vista.
+  useEffect(() => {
+    const bar = document.querySelector('.tabs__inner')
+    const tab = bar?.querySelector('.is-on')
+    if (tab) bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+  }, [active])
 
   useEffect(() => {
     if (!hash) return undefined

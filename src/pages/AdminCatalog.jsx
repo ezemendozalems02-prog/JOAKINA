@@ -85,6 +85,7 @@ function ProductEditor({ item, categories, catKey, onChange, onMove, onDelete, o
         <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontFamily: f.sans, fontSize: 12, color: C.subtle, cursor: 'pointer', padding: '0 6px' }}>
           <input type="checkbox" checked={!!item.featured} onChange={(e) => set('featured', e.target.checked)} style={{ accentColor: C.gold }} /> Destacado
         </label>
+        {!Number(item.price) && !item.variants?.length && <span style={{ fontFamily: f.sans, fontSize: 11, color: '#facc15' }}>Sin precio: la web muestra «Consultar precio»</span>}
         {item.variants?.length > 0 && <span style={{ fontFamily: f.sans, fontSize: 11, color: C.muted }}>{item.variants.length} variantes</span>}
         <span style={{ flex: 1 }} />
         <button type="button" onClick={() => onReorder(-1)} aria-label="Subir" style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', padding: 6 }}><ArrowUp size={15} /></button>
@@ -266,7 +267,7 @@ export function PromosEditor() {
   const { draft, setDraft, dirty, markSaved, discard } = useDraft(data.promos)
   const saver = useSaver()
   const products = useMemo(() => allProducts(data.menu), [data.menu])
-  const options = [{ value: '', label: 'Sin producto (sólo informativa)' }, ...products.map((p) => ({ value: p.id, label: `${data.menu[p.categoryKey].label} · ${p.name}${p.units ? ` ${p.units}` : ''} (${formatPrice(p.price)})` }))]
+  const options = [{ value: '', label: 'Sin producto (sólo informativa)' }, ...products.map((p) => ({ value: p.id, label: `${data.menu[p.categoryKey].label} · ${p.name}${p.units ? ` ${p.units}` : ''} (${Number(p.price) ? formatPrice(p.price) : 'sin precio'})` }))]
   const save = async () => { if (await saver.run(() => updatePromos(draft))) markSaved() }
   return (
     <div>

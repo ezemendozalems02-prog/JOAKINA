@@ -60,6 +60,22 @@ function levenshtein(a, b) {
 }
 const ratio = (a, b) => (a === b ? 1 : 1 - levenshtein(a, b) / Math.max(a.length, b.length))
 
+// Nombres de carpeta de las fotos del local → sección de la carta.
+const FOLDERS = {
+  sushiclasico: 'sushi', rollespecial: 'rolls', rollsespeciales: 'rolls', especiales: 'rolls', rollcalientes: 'calientes', rollscalientes: 'calientes',
+  niguiris: 'niguiris', geishas: 'geishas', entradas: 'entradas', platosprincipales: 'principales', combinados: 'combinados', adicionales: 'adicionales',
+}
+
+/** "62_Joakina_SushiClasico_NEWYORK.jpg" → { categoryKey: 'sushi', name: 'NEWYORK.jpg' }. */
+export function parsePhotoName(fileName) {
+  const m = /^(?:\d+[_ -]+)?joakina[_ -]+([a-z]+)[_ -]+(.+)$/i.exec(String(fileName))
+  const categoryKey = m ? FOLDERS[m[1].toLowerCase()] : undefined
+  return categoryKey ? { categoryKey, name: m[2] } : { categoryKey: null, name: String(fileName) }
+}
+
+// Otros nombres con los que se conoce un producto (por su identificador interno).
+const ALIASES = { 'principal-teriyaki': ['Teriyaki'] }
+
 /** Prepara la carta para comparar: [{ id, name, label, category, nameTokens, context }]. */
 export function buildIndex(menu) {
   return Object.entries(menu).flatMap(([key, cat]) => cat.items.map((p) => {
@@ -72,8 +88,9 @@ export function buildIndex(menu) {
       ...tokens(p.slug ?? ''),
     ])
     return {
-      id: p.id, name: p.name, units: p.units ?? '', category: cat.label, image: p.image ?? '',
+      id: p.id, name: p.name, units: p.units ?? '', category: cat.label, categoryKey: key, image: p.image ?? '',
       label: `${p.name}${p.units ? ` · ${p.units}` : ''}`, nameTokens, context,
+      aliases: (ALIASES[p.slug] ?? []).map((a) => tokens(a)),
     }
   }))
 }
@@ -108,11 +125,15 @@ export function scoreProduct(ft, product) {
  * Busca el producto de un archivo.
  * Devuelve { productId|null, score, status: 'identificado'|'pendiente', reason, suggestions: [{ id, label, score }] }.
  */
-export function matchFile(fileName, index) {
-  const ft = fileTokens(fileName)
+export function matchFile(fileName, fullIndex) {
+  const parsed = parsePhotoName(fileName)
+  // Si el nombre indica la sección, sólo se busca ahí.
+  const scoped = parsed.categoryKey ? fullIndex.filter((p) => p.categoryKey === parsed.categoryKey) : []
+  const index = scoped.length ? scoped : fullIndex
+  const ft = fileTokens(parsed.name)
   if (!ft.length) return { productId: null, score: 0, status: 'pendiente', reason: 'El nombre del archivo no dice qué producto es.', suggestions: [] }
   const ranked = index
-    .map((p) => ({ id: p.id, label: `${p.label} (${p.category})`, score: scoreProduct(ft, p) }))
+    .map((p) => ({ id: p.id, label: `${p.label} (${p.category})`, score: Math.max(scoreProduct(ft, p), ...p.aliases.map((a) => scoreProduct(ft, { nameTokens: a, context: p.context }))) }))
     .filter((r) => r.score >= SUGGEST_MIN)
     .sort((a, b) => b.score - a.score)
   const [first, second] = ranked

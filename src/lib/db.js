@@ -235,14 +235,42 @@ async function shrink(file) {
   } catch { return file }
 }
 
+/** Copia WebP de la foto con el lado mayor limitado a `max`. null si el navegador no puede procesarla. */
+async function toWebp(bitmap, max) {
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  const ctx = canvas.getContext('2d')
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.84))
+  return blob?.type === 'image/webp' ? blob : null
+}
+
+const put = async (path, body, contentType) => must(await supabase.storage.from('media').upload(path, body, { contentType, cacheControl: '31536000' }))
+const publicUrl = (path) => supabase.storage.from('media').getPublicUrl(path).data.publicUrl
+
 export async function uploadImage(file, folder = 'general') {
   if (!file?.type?.startsWith('image/')) throw new DbError('Elegí un archivo de imagen.')
+  const name = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  // Fotos de la carta: dos tamaños, para que en el celular se descargue la chica.
+  if (folder === 'productos' && /^image\/(jpeg|png|webp)$/.test(file.type)) {
+    const bitmap = await createImageBitmap(file).catch(() => null)
+    const large = bitmap && await toWebp(bitmap, 1200)
+    const small = large && await toWebp(bitmap, 480)
+    if (large && small) {
+      await put(`${name}-480.webp`, small, 'image/webp')
+      await put(`${name}-1200.webp`, large, 'image/webp')
+      return publicUrl(`${name}-1200.webp`)
+    }
+  }
   const ready = await shrink(file)
   if (ready.size > 5 * 1024 * 1024) throw new DbError('La imagen pesa más de 5 MB.')
   const ext = ready.type === 'image/webp' ? 'webp' : (ready.name.split('.').pop() || 'jpg').toLowerCase()
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-  must(await supabase.storage.from('media').upload(path, ready, { contentType: ready.type, cacheControl: '31536000' }))
-  return supabase.storage.from('media').getPublicUrl(path).data.publicUrl
+  const path = `${name}.${ext}`
+  await put(path, ready, ready.type)
+  return publicUrl(path)
 }
 
 /** Asigna la foto principal de un producto (y la deja en su historial de imágenes). */

@@ -167,7 +167,7 @@ function Promos({ promos, menu }) {
         <div className="promo-cards">
           {live.map((p, i) => {
             const product = products.find((x) => x.id === p.productId && x.visible !== false)
-            const simple = product && product.available !== false && !(product.variants ?? []).some((v) => v.active !== false) && !(product.choices ?? []).length
+            const simple = product && product.available !== false && (toInt(product.price) > 0 || toInt(p.promoPrice) > 0) && !(product.variants ?? []).some((v) => v.active !== false) && !(product.choices ?? []).length
             const price = String(p.promoPrice ?? '').trim() !== '' ? toInt(p.promoPrice) : null
             return (
               <Reveal key={p.id} delay={i * 0.06}>

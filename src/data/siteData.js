@@ -1,7 +1,7 @@
 import { PAYMENTS, PAYMENT_NOTE, catalogToMenu } from './catalog.js'
 
 /** Cambia cuando cambia la estructura de la carta: descarta cartas viejas guardadas en el navegador. */
-export const CATALOG_VERSION = 3
+export const CATALOG_VERSION = 4
 
 export const DEFAULT_DATA = {
   catalogVersion: CATALOG_VERSION,

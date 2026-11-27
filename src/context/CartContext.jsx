@@ -46,7 +46,9 @@ export function CartProvider({ children }) {
       const options = addonOptions(product, category, products)
       const addons = (line.addons ?? []).map((a) => options.find((o) => (o.id === a.id || products.find((p) => p.slug === a.id)?.id === o.id) && o.choice === (a.choice ?? '')))
       if (addons.some((a) => !a)) return []
-      const unit = basePrice(product, variant?.id, data.promos) + addons.reduce((sum, a) => sum + a.price, 0)
+      const base = basePrice(product, variant?.id, data.promos)
+      if (base <= 0) return [] // sin precio cargado: no se puede pedir
+      const unit = base + addons.reduce((sum, a) => sum + a.price, 0)
       const option = [variant?.name, choice, ...addons.map((a) => `+ ${a.name}`)].filter(Boolean).join(' · ')
       return [{
         key: line.key, qty: line.qty, productId: product.id, variantId: variant?.id ?? null, choice: choice || null,

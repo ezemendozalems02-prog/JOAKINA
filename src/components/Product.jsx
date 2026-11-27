@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Photo from './Photo'
 import { useCart } from '../context/CartContext'
 import { useSite } from '../context/SiteContext'
-import { formatPrice } from '../lib/format'
+import { formatPrice, whatsappUrl } from '../lib/format'
 import { activeVariants, addonOptions, allProducts, basePrice, promoPriceFor, toInt } from '../lib/pricing'
 
 /** Estado de compra de un producto: variante, elección y adicionales elegidos, y su precio. */
@@ -29,17 +29,20 @@ function useAddToCart(product) {
   const chosenAddons = addons.filter((a) => picked.includes(a.key))
   const price = basePrice(product, currentVariant?.id, data.promos) + chosenAddons.reduce((s, a) => s + a.price, 0)
   const soldOut = product.available === false
+  // Sin precio cargado: se muestra «Consultar precio» y no se puede agregar al pedido.
+  const noPrice = basePrice(product, currentVariant?.id, data.promos) <= 0
+  const consultUrl = whatsappUrl(data.info.whatsapp, `Hola Joakina Sushi! Quería consultar el precio de ${product.name}.`)
 
   const togglePick = (key) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]))
   const submit = () => {
-    if (soldOut) return
+    if (soldOut || noPrice) return
     const label = [currentVariant?.name, choice, ...chosenAddons.map((a) => `+ ${a.name}`)].filter(Boolean).join(' · ')
     add(product, { variantId: currentVariant?.id ?? '', choice, addons: chosenAddons.map((a) => ({ id: a.id, choice: a.choice })), label })
     setAdded(true)
     setPicked([])
     setTimeout(() => setAdded(false), 1100)
   }
-  return { variants, variantId: currentVariant?.id, setVariantId, choice, setChoice, addons, picked, togglePick, price, regular, promo, soldOut, added, submit }
+  return { variants, variantId: currentVariant?.id, setVariantId, choice, setChoice, addons, picked, togglePick, price, regular, promo, soldOut, noPrice, consultUrl, added, submit }
 }
 
 function Chips({ label, options, value, onChange }) {
@@ -71,7 +74,7 @@ function Options({ product, state }) {
 
 function Addons({ product, state }) {
   const [open, setOpen] = useState(false)
-  if (!state.addons.length || state.soldOut) return null
+  if (!state.addons.length || state.soldOut || state.noPrice) return null
   const count = state.picked.length
   return (
     <div className={`addons ${open ? 'is-open' : ''}`}>
@@ -97,6 +100,7 @@ function Addons({ product, state }) {
 }
 
 function Price({ state, lg }) {
+  if (state.noPrice) return <span className="price price--ask">Consultar precio</span>
   return (
     <span className={`price ${lg ? 'price--lg' : ''}`}>
       {state.promo !== null && state.promo < state.regular && <s className="price__old">{formatPrice(state.regular)}</s>}
@@ -106,6 +110,7 @@ function Price({ state, lg }) {
 }
 
 function AddButton({ state, name }) {
+  if (state.noPrice) return <a className="add add--ask" href={state.consultUrl} target="_blank" rel="noopener noreferrer" aria-label={`Consultar precio de ${name} por WhatsApp`}>Consultar</a>
   if (state.soldOut) return <span className="add is-soldout" aria-label={`${name}: sin stock por hoy`}>Sin stock hoy</span>
   return (
     <button className={`add ${state.added ? 'is-added' : ''}`} onClick={state.submit} aria-label={`Agregar ${name} al pedido`}>

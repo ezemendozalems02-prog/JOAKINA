@@ -131,6 +131,10 @@ begin
     end if;
     v_promo := public.promo_price_for(prod.id);
     if v_promo is not null then v_unit := v_promo; end if;
+    -- Precio 0 = todavía sin precio cargado ("Consultar precio"): no se puede pedir online.
+    if v_unit <= 0 then
+      raise exception '% todavía no tiene precio cargado. Consultanos por WhatsApp.', prod.name using errcode = 'P0001';
+    end if;
 
     -- Elección sin cambio de precio.
     v_choice := nullif(btrim(coalesce(it ->> 'choice', '')), '');

@@ -10,7 +10,7 @@ npm run build      # producción, en dist/
 npm run seed:sql   # regenera supabase/sql/05_seed.sql y supabase/joakina_completo.sql
 ```
 
-- `src/data/catalog.js`: **carta oficial** (68 productos, 77 opciones de venta). Fuente única del SQL de carga y del modo local.
+- `src/data/catalog.js`: **carta oficial** (86 productos en 9 secciones, 95 opciones de venta). Fuente única del SQL de carga y del modo local.
 - `src/data/siteData.js`: datos del local, imágenes y configuración por defecto.
 - `src/lib/supabase.js` · `src/lib/db.js`: cliente y capa de datos de Supabase.
 - `src/lib/pricing.js`: reglas de precio (variante, precio promocional, adicionales). El servidor aplica las mismas.
@@ -60,6 +60,12 @@ posibles o la confianza es baja, queda pendiente para elegir a mano. Se sube a S
 se guarda en `products.image_url` y queda historial en `product_images`. Pide confirmación antes de reemplazar,
 y un error en un archivo no afecta a los ya guardados.
 Nombres recomendados: `kantsu.jpg`, `combinado-especial-20.jpg`, `roll-ebi-furai.jpg`, `entrada-ebi-furai.jpg`.
+
+Las fotos de la carta se guardan en dos tamaños (`…-1200.webp` y `…-480.webp`). El gestor también entiende
+los nombres de las carpetas del local (`62_Joakina_SushiClasico_NEWYORK.jpg`).
+
+**Platos sin precio** (precio 0): se muestran con «Consultar precio» y un botón de WhatsApp; no se pueden
+pedir online (el servidor lo rechaza) hasta cargarles el precio en el panel → Carta.
 
 **Banners y portada**: banners con vista previa, orden, activar/desactivar y fechas; imagen principal (hero)
 e imágenes de cada sección.
