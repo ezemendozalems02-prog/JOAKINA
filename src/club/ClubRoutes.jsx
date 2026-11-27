@@ -13,6 +13,7 @@ import { Login, Register } from './AuthPages'
 import AccountPage from './AccountPage'
 import RewardsPage, { RewardCard } from './RewardsPage'
 import MissionsPage from './MissionsPage'
+import ComingSoon from './ComingSoon'
 
 const BENEFITS = [
   { Icon: Coins, text: 'Acumulá puntos con tus compras.' },
@@ -110,8 +111,14 @@ function Landing() {
   )
 }
 
+/** Con el club oculto desde el panel, toda la sección muestra "Próximamente". */
+export default function ClubSection() {
+  const { data } = useSite()
+  return data.info.clubVisible ? <ClubRoutes /> : <ComingSoon />
+}
+
 /** Barra de navegación del club y contexto del NFC (sucursal / mesa). */
-export default function ClubRoutes() {
+function ClubRoutes() {
   const { summary, logout } = useClub()
   const [params] = useSearchParams()
   const nfc = readNfc(params)

@@ -1,13 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Minus, Plus } from 'lucide-react'
 import { useSite } from '../context/SiteContext'
 import { splitList, whatsappUrl } from '../lib/format'
 import {
-  CUSTOM_TABLE, MAX_PARTY, PLAN_ROWS, createReservation, dayStatus, eligibleTables, isClosed,
-  isPast, isTableFree, loadReservations, nextDays, parseISO, setReservationStatus, tableById,
+  CUSTOM_TABLE, MAX_PARTY, PLAN_ROWS, createReservation, dayStatus, eligibleTables,
+  isPast, isTableFree, loadReservations, nextDays, parseISO, setReservationStatus, setSimulation, tableById,
 } from '../lib/reservations'
+import { hasDb } from '../lib/supabase'
+import * as db from '../lib/db'
+
 import './booking.css'
+
+setSimulation(!hasDb)
 
 const PRESETS = [2, 4, 6]
 const STATUS_TEXT = { ok: 'Hay lugar', few: 'Pocos lugares', full: 'Completo', closed: 'Cerrado' }
@@ -32,7 +37,7 @@ function Confirmation({ reservation, info, onNew, onCancel }) {
   ].join('\n')
   return (
     <motion.div className={`booking__ok ${cancelled ? 'is-cancelled' : ''}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-      <p className="eyebrow">{cancelled ? 'Reserva cancelada' : 'Reserva confirmada'}</p>
+      <p className="eyebrow">{cancelled ? 'Reserva cancelada' : reservation.status === 'pendiente' ? 'Reserva solicitada' : 'Reserva confirmada'}</p>
       <p className="code">{reservation.code}</p>
       <dl className="sum">
         <dt>Fecha</dt><dd>{cap(longDate(reservation.date))}</dd>
@@ -41,7 +46,9 @@ function Confirmation({ reservation, info, onNew, onCancel }) {
         <dt>Comensales</dt><dd>{reservation.party}</dd>
         <dt>Nombre</dt><dd>{reservation.name}</dd>
       </dl>
-      <p className="hint">Demo: la reserva se guarda en este navegador y ya figura en el panel de administración.</p>
+      <p className="hint">{!hasDb ? 'Demo: la reserva se guarda en este navegador y ya figura en el panel de administración.'
+        : reservation.status === 'pendiente' ? 'Recibimos tu pedido de reserva. Te confirmamos por WhatsApp.'
+          : 'Tu mesa quedó reservada. Guardá el código por si necesitás cambiarla.'}</p>
       <div className="row">
         {!cancelled && (
           <a className="btn btn--gold" href={whatsappUrl(info.whatsapp, message)} target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
@@ -54,10 +61,23 @@ function Confirmation({ reservation, info, onNew, onCancel }) {
 }
 
 export default function BookingDemo() {
-  const { data: { info } } = useSite()
+  const { data: { info, businessHours } } = useSite()
   const times = useMemo(() => splitList(info.reservationTimes), [info.reservationTimes])
   const [days] = useState(() => nextDays(30))
-  const [reservations, setReservations] = useState(loadReservations)
+  const [reservations, setReservations] = useState(() => (hasDb ? [] : loadReservations()))
+  const [sending, setSending] = useState(false)
+
+  // Con Supabase la ocupación sale de la base (sin datos personales) y se refresca sola.
+  const refreshBusy = useCallback(async () => {
+    if (!hasDb) return setReservations(loadReservations())
+    try { setReservations(await db.reservationBusy(days[0], days[days.length - 1])) } catch { /* se reintenta en el próximo refresco */ }
+  }, [days])
+  useEffect(() => {
+    if (!hasDb) return undefined
+    const first = setTimeout(refreshBusy, 0)
+    const timer = setInterval(refreshBusy, 60000)
+    return () => { clearTimeout(first); clearInterval(timer) }
+  }, [refreshBusy])
   const [party, setParty] = useState(2)
   const [custom, setCustom] = useState(false)
   const [date, setDate] = useState('')
@@ -69,8 +89,8 @@ export default function BookingDemo() {
 
   const eligible = useMemo(() => eligibleTables(party), [party])
   const dayInfo = useMemo(
-    () => Object.fromEntries(days.map((d) => [d, dayStatus(d, times, eligible, reservations, info.hours)])),
-    [days, times, eligible, reservations, info.hours],
+    () => Object.fromEntries(days.map((d) => [d, dayStatus(d, times, eligible, reservations, businessHours)])),
+    [days, times, eligible, reservations, businessHours],
   )
   const slots = useMemo(() => (date ? times.map((t) => ({
     time: t,
@@ -93,12 +113,29 @@ export default function BookingDemo() {
   const pickTime = (slot) => { setTime(slot.time); setTableId(slot.free[0]?.id ?? ''); setError(''); goTo('step-table') }
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    const result = createReservation({ date, time, tableId, party, ...form })
-    setReservations(loadReservations())
-    if (!result.ok) { setError(result.error); setTime(''); setTableId(''); return }
-    setDone(result.reservation)
+    if (sending) return
+    if (!hasDb) {
+      const result = createReservation({ date, time, tableId, party, ...form })
+      setReservations(loadReservations())
+      if (!result.ok) { setError(result.error); setTime(''); setTableId(''); return }
+      setDone(result.reservation)
+      return
+    }
+    setSending(true)
+    setError('')
+    try {
+      const saved = await db.createReservation({ date, time, tableId, party, name: form.name.trim(), phone: form.phone.trim(), notes: form.notes.trim() })
+      setDone({ id: saved.id, code: saved.code, status: saved.status, token: saved.cancel_token, date, time, tableId, party, ...form })
+      refreshBusy()
+    } catch (err) {
+      setError(err instanceof db.DbError ? err.message : 'No pudimos guardar la reserva. Probá de nuevo.')
+      await refreshBusy()
+      setTime(''); setTableId('')
+    } finally {
+      setSending(false)
+    }
   }
 
   const startOver = () => {
@@ -106,12 +143,22 @@ export default function BookingDemo() {
     setForm({ name: '', phone: '', notes: '' })
   }
 
-  const cancel = () => {
-    setReservations(setReservationStatus(done.id, 'cancelada'))
-    setDone({ ...done, status: 'cancelada' })
+  const cancel = async () => {
+    if (!hasDb) {
+      setReservations(setReservationStatus(done.id, 'cancelada'))
+      setDone({ ...done, status: 'cancelada' })
+      return
+    }
+    try {
+      const ok = await db.cancelReservation(done.id, done.token)
+      if (ok) { setDone({ ...done, status: 'cancelada' }); refreshBusy() }
+      else setError('No pudimos cancelarla. Escribinos por WhatsApp.')
+    } catch (err) {
+      setError(err instanceof db.DbError ? err.message : 'No pudimos cancelarla. Escribinos por WhatsApp.')
+    }
   }
 
-  if (done) return <Confirmation reservation={done} info={info} onNew={startOver} onCancel={cancel} />
+  if (done) return <>{error && <p className="form-error" role="alert">{error}</p>}<Confirmation reservation={done} info={info} onNew={startOver} onCancel={cancel} /></>
 
   const tooBig = party > MAX_PARTY
   const customFree = freeIds.has(CUSTOM_TABLE.id)
@@ -119,7 +166,7 @@ export default function BookingDemo() {
 
   return (
     <div>
-      <p className="demo-note"><b>DEMO</b><span>La disponibilidad es simulada y las reservas se guardan sólo en este navegador. Sirve para ver cómo funcionará el sistema real.</span></p>
+      {!hasDb && <p className="demo-note"><b>DEMO</b><span>La disponibilidad es simulada y las reservas se guardan sólo en este navegador. Sirve para ver cómo funcionará el sistema real.</span></p>}
 
       <div className="steps">
         <section className="step">
@@ -239,7 +286,7 @@ export default function BookingDemo() {
           <label>Teléfono<input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} /></label>
           <label>Alergias o requerimientos (opcional)<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="btn btn--gold btn--full">Confirmar reserva</button>
+          <button type="submit" className="btn btn--gold btn--full" disabled={sending} aria-busy={sending}>{sending ? 'Reservando…' : 'Confirmar reserva'}</button>
         </form>
       </div>
     </div>

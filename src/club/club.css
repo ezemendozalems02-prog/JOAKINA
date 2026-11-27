@@ -213,3 +213,18 @@
   .club-banner { padding: 16px; }
   .club-promo__card .mcard { transform: none; }
 }
+
+/* ── Joakina Club · Próximamente ── */
+.soon { position: relative; display: grid; place-items: center; min-height: calc(100svh - var(--nav-base, 72px)); padding: 96px 16px 72px; overflow: hidden; text-align: center; background: var(--black, #080808); }
+.soon__img { position: absolute; inset: 0; }
+.soon__img img { filter: grayscale(0.35) brightness(0.42); transform: scale(1.06); animation: soon-drift 18s ease-in-out infinite alternate; }
+.soon__shade { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 45%, rgba(8, 8, 8, 0.35), rgba(8, 8, 8, 0.92)); }
+.soon__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; width: 100%; max-width: 1100px; }
+.soon__mark { color: var(--gold); line-height: 0; margin-bottom: 6px; }
+/* "PRÓXIMAMENTE" mide ~10,5 em con el espaciado: el tamaño sale del ancho de pantalla para que siempre entre. */
+.soon h1 { max-width: 100%; white-space: nowrap; font-family: var(--serif); font-weight: 500; font-size: clamp(24px, calc((100vw - 40px) / 11), 92px); line-height: 1; text-transform: uppercase; color: var(--ivory); padding-left: 0.18em; }
+.soon__line { display: block; width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); transform-origin: center; }
+.soon__text { max-width: 46ch; color: rgba(245, 242, 236, 0.72); font-size: 16px; line-height: 1.7; }
+.soon__cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+@keyframes soon-drift { from { transform: scale(1.06) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+@media (prefers-reduced-motion: reduce) { .soon__img img { animation: none; } }

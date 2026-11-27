@@ -12,9 +12,9 @@ const TAB_OFFSET = 150
 export default function Menu() {
   const { data } = useSite()
   const { hash } = useLocation()
-  useTitle('Carta', 'Carta de Joakina Sushi: combinados, entradas, platos principales y adicionales, con precios y fotos.')
+  useTitle('Carta', 'Carta de Joakina Sushi Art: sushi tradicional, rolls especiales, entradas, platos principales, adicionales y combinados, con precios.')
 
-  const categories = useMemo(() => Object.entries(data.menu)
+  const categories = useMemo(() => Object.entries(data.menu).filter(([, value]) => value.active !== false)
     .map(([key, value]) => ({ key, ...value, items: value.items.filter((i) => i.visible !== false) }))
     .filter((c) => c.items.length), [data.menu])
 

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../lib/format'
+import { PhotoPlaceholder } from './Photo'
 
 export function QtyControl({ item }) {
   const { setQty } = useCart()
@@ -20,7 +21,7 @@ export function CartLine({ item }) {
   const { remove } = useCart()
   return (
     <li className="line">
-      <img src={item.image} alt="" width="64" height="64" loading="lazy" />
+      {item.image ? <img src={item.image} alt="" width="64" height="64" loading="lazy" /> : <PhotoPlaceholder />}
       <div className="line__body">
         <p className="line__name">{item.name}</p>
         <p className="units">{[item.option, item.units].filter(Boolean).join(' · ')}</p>

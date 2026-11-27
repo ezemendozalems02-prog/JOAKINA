@@ -9,6 +9,8 @@ import Photo from '../components/Photo'
 import Reveal from '../components/Reveal'
 import { ProductCard } from '../components/Product'
 import ClubPromo from '../components/ClubPromo'
+import { useCart } from '../context/CartContext'
+import { allProducts, isPromoLive, toInt } from '../lib/pricing'
 
 const EASE = [0.22, 1, 0.36, 1]
 // Con la intro en pantalla los textos del hero esperan a que termine.
@@ -119,16 +121,78 @@ function Combos({ image, menu }) {
   )
 }
 
-function Promos({ promos }) {
-  const visible = promos.filter((p) => p.visible !== false)
-  if (!visible.length) return null
+const isExternal = (url) => /^https?:\/\//.test(url)
+
+function Banners({ banners }) {
+  const live = banners.filter((b) => isPromoLive(b))
+  if (!live.length) return null
+  return (
+    <section className="section">
+      <div className="wrap banners">
+        {live.map((b, i) => {
+          const body = (
+            <>
+              <Photo src={b.image} alt="" label="" sizes="(max-width: 700px) 100vw, 50vw" />
+              <span className="banner__shade" />
+              <span className="banner__body">
+                <h3>{b.title}</h3>
+                {b.subtitle && <p>{b.subtitle}</p>}
+                {b.link && <span className="text-link">{b.linkLabel || 'Ver más'} <ArrowRight size={15} strokeWidth={1.3} /></span>}
+              </span>
+            </>
+          )
+          return (
+            <Reveal key={b.id} delay={i * 0.08}>
+              {!b.link ? <div className="banner">{body}</div>
+                : isExternal(b.link) ? <a className="banner" href={b.link} target="_blank" rel="noopener noreferrer">{body}</a>
+                  : <Link className="banner" to={b.link}>{body}</Link>}
+            </Reveal>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function Promos({ promos, menu }) {
+  const { add } = useCart()
+  const products = allProducts(menu)
+  const live = promos.filter((p) => isPromoLive(p))
+  if (!live.length) return null
+  const until = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })
   return (
     <section className="section">
       <div className="wrap">
-        <Reveal className="section__head"><p className="eyebrow">Promociones</p><h2>Del día</h2></Reveal>
-        <ul className="promos">
-          {visible.map((p) => <li key={p.id}><span>{p.label}</span><b>{formatPrice(p.price)}</b></li>)}
-        </ul>
+        <Reveal className="section__head"><p className="eyebrow">Promociones</p><h2>Del momento</h2></Reveal>
+        <div className="promo-cards">
+          {live.map((p, i) => {
+            const product = products.find((x) => x.id === p.productId && x.visible !== false)
+            const simple = product && product.available !== false && !(product.variants ?? []).some((v) => v.active !== false) && !(product.choices ?? []).length
+            const price = String(p.promoPrice ?? '').trim() !== '' ? toInt(p.promoPrice) : null
+            return (
+              <Reveal key={p.id} delay={i * 0.06}>
+                <article className="promo-card">
+                  <Photo src={p.image || product?.image} alt="" label={p.title} sizes="(max-width: 700px) 100vw, 33vw" />
+                  <div className="promo-card__body">
+                    {p.endsOn && <span className="promo-card__until">Hasta el {until(p.endsOn)}</span>}
+                    <h3>{p.title}</h3>
+                    {p.description && <p>{p.description}</p>}
+                    <div className="promo-card__foot">
+                      {price !== null && (
+                        <span className="price price--lg">
+                          {product && toInt(product.price) > price && <s className="price__old">{formatPrice(product.price)}</s>}
+                          {formatPrice(price)}
+                        </span>
+                      )}
+                      {simple ? <button className="add" onClick={() => add(product, { label: 'Promo' })} aria-label={`Agregar ${product.name} en promoción`}>Agregar</button>
+                        : product ? <Link className="add" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} to={`/menu#${product.categoryKey}`}>Ver en la carta</Link> : null}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
@@ -154,11 +218,12 @@ export default function Home() {
   return (
     <>
       <Hero image={data.images.hero} />
+      <Banners banners={data.banners ?? []} />
       <Experience images={data.images} />
       <Featured menu={data.menu} />
       <Combos image={data.images.combinados} menu={data.menu} />
-      <ClubPromo />
-      <Promos promos={data.promos} />
+      {data.info.clubVisible && <ClubPromo />}
+      <Promos promos={data.promos} menu={data.menu} />
       <Reservation image={data.images.reservas} />
     </>
   )

@@ -463,3 +463,55 @@ h2 em, h1 em { color: var(--gold); font-weight: 400; }
 @media (min-width: 1041px) {
   .booking__info { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
 }
+
+/* ── Carta conectada: foto de reemplazo, adicionales, promos, sin stock ── */
+.photo--empty {
+  display: grid; place-items: center; align-content: center; gap: 10px; text-align: center;
+  background: radial-gradient(120% 90% at 30% 20%, rgba(198, 166, 107, 0.10), transparent 60%), linear-gradient(160deg, #161513, #0b0b0a 70%);
+  color: var(--gold);
+}
+.photo--empty::after { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(198, 166, 107, 0.14); pointer-events: none; }
+.photo__mark { opacity: 0.75; line-height: 0; }
+.photo__label { max-width: 86%; font-family: var(--serif); font-size: clamp(14px, 2.4vw, 20px); font-style: italic; color: rgba(245, 242, 236, 0.62); line-height: 1.15; }
+.prow__media.photo--empty .photo__label { font-size: 13px; }
+.line .photo--empty { width: 64px; height: 64px; flex: none; }
+.line .photo--empty .photo__label { display: none; }
+.line .photo--empty .photo__mark svg { width: 22px; height: 22px; }
+
+.price__old { margin-right: 8px; font-size: 0.82em; color: var(--muted); text-decoration-thickness: 1px; }
+.add.is-soldout { display: inline-flex; align-items: center; justify-content: center; border-color: var(--line); color: var(--muted); cursor: default; }
+.prow.is-soldout .prow__media { filter: grayscale(0.7) brightness(0.7); }
+
+.addons { margin-top: 11px; border-top: 1px solid var(--line); }
+.addons__toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 38px; padding: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.addons__toggle svg { transition: transform 0.25s; }
+.addons.is-open .addons__toggle { color: var(--gold); }
+.addons.is-open .addons__toggle svg { transform: rotate(180deg); }
+.addons ul { overflow: hidden; }
+.addons li label { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 38px; font-size: 13px; color: var(--ivory); cursor: pointer; }
+.addons li input { width: 16px; height: 16px; accent-color: var(--gold); }
+.addons li b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .addons li label { min-height: 44px; } .addons__toggle { min-height: 44px; } }
+
+/* Banners de portada */
+.banners { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.banner { position: relative; display: flex; align-items: flex-end; min-height: 260px; overflow: hidden; border: 1px solid var(--line); background: var(--coal); color: var(--ivory); }
+.banner .photo { position: absolute; inset: 0; }
+.banner .photo img { transition: transform 1.2s var(--ease); }
+.banner:hover .photo img { transform: scale(1.04); }
+.banner__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 8, 0.05) 20%, rgba(8, 8, 8, 0.88)); }
+.banner__body { position: relative; padding: 26px 24px; display: grid; gap: 8px; }
+.banner__body h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 4vw, 34px); line-height: 1.05; }
+.banner__body p { color: rgba(245, 242, 236, 0.75); font-size: 14px; line-height: 1.6; max-width: 46ch; }
+.banner__body .text-link { color: var(--gold); margin-top: 4px; }
+
+/* Promociones */
+.promo-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.promo-card { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line-gold); background: var(--coal); }
+.promo-card .photo { aspect-ratio: 16 / 10; height: auto; }
+.promo-card__body { display: grid; gap: 8px; align-content: start; padding: 20px 20px 22px; }
+.promo-card__body h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 1.1; }
+.promo-card__body p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.promo-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.promo-card__until { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.form-error--block { margin-top: 12px; }

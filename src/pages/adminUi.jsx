@@ -1,7 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useId } from 'react'
+import { useState, useId, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { Check, Upload } from 'lucide-react'
+import { hasDb } from '../lib/supabase'
+import { uploadImage } from '../lib/db'
 
 // ─── Tokens ───────────────────────────────────────────────
 export const C = {
@@ -81,7 +83,7 @@ export const BADGE_OPTS = [
   { value: 'Veggie',   label: 'Veggie' },
 ]
 
-export function Btn({ children, onClick, variant = 'gold', type = 'button', full, small, style: ex = {} }) {
+export function Btn({ children, onClick, variant = 'gold', type = 'button', full, small, disabled, style: ex = {} }) {
   const v = {
     gold:    { background: C.gold,   color: '#111', border: 'none' },
     outline: { background: 'transparent', color: C.gold, border: `1px solid ${C.border}` },
@@ -91,7 +93,7 @@ export function Btn({ children, onClick, variant = 'gold', type = 'button', full
     dashed:  { background: 'transparent', color: C.gold, border: `1px dashed rgba(198,166,107,0.28)` },
   }
   return (
-    <button type={type} onClick={onClick} style={{ fontFamily: f.sans, fontSize: small ? 11 : 12, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', padding: small ? '7px 12px' : '10px 22px', cursor: 'pointer', transition: 'all 0.18s', whiteSpace: 'nowrap', width: full ? '100%' : 'auto', ...v[variant], ...ex }}
+    <button type={type} onClick={onClick} disabled={disabled} style={{ fontFamily: f.sans, fontSize: small ? 11 : 12, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', padding: small ? '7px 12px' : '10px 22px', cursor: disabled ? 'wait' : 'pointer', opacity: disabled ? 0.6 : 1, transition: 'all 0.18s', whiteSpace: 'nowrap', width: full ? '100%' : 'auto', ...v[variant], ...ex }}
       onMouseEnter={e => { if (variant === 'gold') e.currentTarget.style.background = '#F5F2EC' }}
       onMouseLeave={e => { e.currentTarget.style.background = v[variant].background }}>
       {children}
@@ -143,15 +145,73 @@ export function Toast({ visible }) {
   )
 }
 
-export function ImgInput({ label, value, onChange }) {
+/** Botón para subir una foto a Supabase Storage (sólo con base de datos conectada). */
+export function UploadButton({ folder = 'general', onUploaded, label = 'Subir foto' }) {
+  const ref = useRef(null)
+  const [state, setState] = useState({ busy: false, error: '' })
+  if (!hasDb) return null
+  const pick = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setState({ busy: true, error: '' })
+    try { onUploaded(await uploadImage(file, folder)); setState({ busy: false, error: '' }) }
+    catch (err) { setState({ busy: false, error: err.message || 'No se pudo subir la foto.' }) }
+  }
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={pick} hidden />
+      <Btn small variant="outline" disabled={state.busy} onClick={() => ref.current?.click()}>
+        <Upload size={12} style={{ verticalAlign: -2, marginRight: 6 }} />{state.busy ? 'Subiendo…' : label}
+      </Btn>
+      {state.error && <span role="alert" style={{ fontFamily: f.sans, fontSize: 11, color: C.danger }}>{state.error}</span>}
+    </span>
+  )
+}
+
+export function ImgInput({ label, value, onChange, folder = 'sitio', preview = true }) {
+  const id = useId()
   return (
     <div style={{ marginBottom: 24 }}>
-      <label style={{ display: 'block', fontFamily: f.sans, fontSize: 10, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: C.muted, marginBottom: 7 }}>{label}</label>
-      {value && <img src={value} alt={label} onError={e => e.target.style.display = 'none'} style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block', border: `1px solid ${C.border}`, borderBottom: 'none' }} />}
-      <input value={value} onChange={e => onChange(e.target.value)} placeholder="https://..."
-        onFocus={e => e.target.style.borderColor = C.gold} onBlur={e => e.target.style.borderColor = C.border}
-        style={{ ...base, fontSize: 12, fontFamily: 'monospace' }} />
+      <label htmlFor={id} style={{ display: 'block', fontFamily: f.sans, fontSize: 10, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: C.muted, marginBottom: 7 }}>{label}</label>
+      {preview && value && <img src={value} alt={label} onError={e => e.target.style.display = 'none'} style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block', border: `1px solid ${C.border}`, borderBottom: 'none' }} />}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+        <input id={id} value={value} onChange={e => onChange(e.target.value)} placeholder={hasDb ? 'Subí una foto o pegá una URL' : 'https://...'}
+          onFocus={e => e.target.style.borderColor = C.gold} onBlur={e => e.target.style.borderColor = C.border}
+          style={{ ...base, fontSize: 12, fontFamily: 'monospace' }} />
+        <UploadButton folder={folder} onUploaded={onChange} />
+      </div>
     </div>
   )
 }
 
+/** Guardado con estado: evita doble clic y muestra el error del servidor. */
+export function useSaver() {
+  const [state, setState] = useState({ saving: false, error: '' })
+  const run = async (fn) => {
+    setState({ saving: true, error: '' })
+    try { await fn(); setState({ saving: false, error: '' }); return true }
+    catch (e) { setState({ saving: false, error: e?.message || 'No se pudo guardar. Probá de nuevo.' }); return false }
+  }
+  return { ...state, run }
+}
+
+export function SaveError({ error }) {
+  if (!error) return null
+  return (
+    <div role="alert" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)', borderLeft: `3px solid ${C.danger}`, padding: '12px 16px', marginBottom: 20, fontFamily: f.sans, fontSize: 13, color: '#fca5a5' }}>
+      {error}
+    </div>
+  )
+}
+
+export function Toggle({ on, onClick, labels = ['● Vis.', '○ Oct.'], title }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} title={title} style={{ fontFamily: f.sans, fontSize: 10, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '8px 12px', border: 'none', cursor: 'pointer', background: on ? 'rgba(74,222,128,0.1)' : 'rgba(239,68,68,0.1)', color: on ? '#4ade80' : '#ef4444', whiteSpace: 'nowrap' }}>
+      {on ? labels[0] : labels[1]}
+    </button>
+  )
+}
+
+export const clone = (v) => JSON.parse(JSON.stringify(v))
+export const tmpId = (prefix = 'n') => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`

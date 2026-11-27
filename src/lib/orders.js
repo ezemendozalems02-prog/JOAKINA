@@ -64,3 +64,11 @@ export function setOrderStatus(id, status) {
 export function deleteOrder(id) {
   return persist(loadOrders().filter((o) => o.id !== id))
 }
+
+/**
+ * Con Supabase, el panel reemplaza la copia local por los pedidos de la base.
+ * Así Joakina Club (que vive en este navegador) acredita los puntos al marcar Entregado.
+ */
+export function replaceOrders(list) {
+  return persist(list)
+}

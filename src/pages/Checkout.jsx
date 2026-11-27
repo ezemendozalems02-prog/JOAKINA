@@ -7,6 +7,8 @@ import { useCart } from '../context/CartContext'
 import { useTitle } from '../lib/useTitle'
 import { formatPrice, splitList, whatsappUrl } from '../lib/format'
 import { computeTotals, createOrder } from '../lib/orders'
+import { hasDb } from '../lib/supabase'
+import * as db from '../lib/db'
 import { useClub } from '../club/ClubContext'
 import { previewOrderPoints } from '../club/store'
 import { CartLine } from '../components/Cart'
@@ -38,14 +40,14 @@ function buildMessage({ code, items, subtotal, totals, form, mode, memberNumber 
   ].filter((line, index, all) => line !== '' || all[index - 1] !== '').join('\n')
 }
 
-function Confirmation({ order, whatsappLink }) {
+function Confirmation({ order, whatsappLink, clubOn }) {
   return (
     <section className="wrap confirm">
       <motion.span className="confirm__mark" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Check size={30} strokeWidth={1.2} /></motion.span>
       <p className="eyebrow">Pedido {order.code}</p>
       <h1>Tu pedido está listo</h1>
       <p className="lead">Lo abrimos en WhatsApp con todos los datos. Envialo desde ahí para que lo recibamos y te confirmemos.</p>
-      {order.memberId
+      {!clubOn ? null : order.memberId
         ? <p className="club-banner" style={{ margin: 0 }}><b>¡Excelente! Tu pedido fue registrado.</b><small>Cuando lo recibas, vas a recibir tus puntos de Joakina Club.</small></p>
         : <p className="club-banner" style={{ margin: 0 }}><b>¿Querés sumar puntos con tus próximos pedidos?</b><small>Sumate gratis a Joakina Club. Este pedido se hizo como invitado y no acredita puntos.</small><span className="row"><Link className="btn btn--line" to="/club/registro">Quiero sumarme</Link></span></p>}
       <a className="btn btn--gold" href={whatsappLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Abrir WhatsApp de nuevo</a>
@@ -57,11 +59,16 @@ function Confirmation({ order, whatsappLink }) {
 export default function Checkout() {
   const { data: { info } } = useSite()
   const { items, subtotal, mode, clear, service, allowed } = useCart()
-  const { summary } = useClub()
+  // Con Joakina Club oculto, el pedido no muestra ni vincula puntos.
+  const club = useClub()
+  const clubOn = info.clubVisible === true
+  const summary = clubOn ? club.summary : null
   const payments = splitList(info.payments)
   const [form, setForm] = useState({ name: summary ? `${summary.member.firstName} ${summary.member.lastName}` : '', phone: summary?.member.phone ?? '', address: '', payment: payments[0] ?? '', notes: '' })
   const preview = summary ? previewOrderPoints(summary.member.id, subtotal) : null
   const [done, setDone] = useState(null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
   useTitle('Finalizar pedido')
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -70,21 +77,50 @@ export default function Checkout() {
   const missing = minOrder > subtotal ? minOrder - subtotal : 0
   const current = service[mode]
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    if (missing > 0) return
-    const order = createOrder({
-      mode, items, subtotal, fee: totals.fee, total: totals.total, toCoordinate: totals.toCoordinate,
-      customer: { name: form.name, phone: form.phone, address: mode === 'delivery' ? form.address : '' },
-      payment: form.payment, notes: form.notes, memberId: summary?.member.id ?? null,
-    })
-    const link = whatsappUrl(info.whatsapp, buildMessage({ code: order.code, items, subtotal, totals, form, mode, memberNumber: summary?.member.number }))
-    window.open(link, '_blank', 'noopener')
-    setDone({ order, link })
-    clear()
+    if (missing > 0 || sending) return
+    setError('')
+    const customer = { name: form.name.trim(), phone: form.phone.trim(), address: mode === 'delivery' ? form.address.trim() : '' }
+    const memberId = summary?.member.id ?? null
+    const memberNumber = summary?.member.number
+
+    if (!hasDb) {
+      // Modo local (demo): el pedido queda en este navegador.
+      const order = createOrder({
+        mode, items, subtotal, fee: totals.fee, total: totals.total, toCoordinate: totals.toCoordinate,
+        customer, payment: form.payment, notes: form.notes, memberId,
+      })
+      const link = whatsappUrl(info.whatsapp, buildMessage({ code: order.code, items, subtotal, totals, form, mode, memberNumber }))
+      window.open(link, '_blank', 'noopener')
+      setDone({ order, link })
+      clear()
+      return
+    }
+
+    // Supabase: el servidor valida el pedido, recalcula precios y lo guarda. Después se abre WhatsApp.
+    // La ventana se abre ya (dentro del clic) para que el navegador no la bloquee.
+    const win = window.open('', '_blank')
+    setSending(true)
+    try {
+      const saved = await db.createOrder({
+        mode, customer, payment: form.payment, notes: form.notes.trim(), member_id: memberId,
+        items: items.map((i) => ({ product_id: i.productId, variant_id: i.variantId, choice: i.choice, qty: i.qty, addons: i.addons.map((a) => ({ product_id: a.id, choice: a.choice })) })),
+      })
+      const serverTotals = { fee: saved.fee, total: saved.total, toCoordinate: saved.to_coordinate, free: mode === 'delivery' && !saved.fee && !saved.to_coordinate }
+      const link = whatsappUrl(info.whatsapp, buildMessage({ code: saved.code, items: saved.items, subtotal: saved.subtotal, totals: serverTotals, form, mode, memberNumber }))
+      if (win) { win.opener = null; win.location.href = link } else window.open(link, '_blank', 'noopener')
+      setDone({ order: { id: saved.id, code: saved.code, memberId }, link })
+      clear()
+    } catch (err) {
+      if (win) win.close()
+      setError(err instanceof db.DbError ? err.message : 'No pudimos enviar el pedido. Probá de nuevo o escribinos por WhatsApp.')
+    } finally {
+      setSending(false)
+    }
   }
 
-  if (done) return <Confirmation order={done.order} whatsappLink={done.link} />
+  if (done) return <Confirmation order={done.order} whatsappLink={done.link} clubOn={clubOn} />
 
   if (allowed.length === 0) {
     return (
@@ -115,7 +151,7 @@ export default function Checkout() {
       </header>
 
       <form className="checkout__form" onSubmit={submit}>
-        {summary ? (
+        {!clubOn ? null : summary ? (
           preview.total > 0 && (
             <div className="club-banner">
               <b>¡Este pedido te suma {preview.total.toLocaleString('es-AR')} puntos a Joakina Club!</b>
@@ -158,7 +194,7 @@ export default function Checkout() {
               </label>
             ))}
           </div>
-          <p className="hint">El pago se coordina con el local al confirmar por WhatsApp.</p>
+          <p className="hint">{[info.paymentNote, 'El pago se coordina con el local al confirmar por WhatsApp.'].filter(Boolean).join(' ')}</p>
           <label>Aclaraciones (opcional)<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
         </fieldset>
 
@@ -170,7 +206,8 @@ export default function Checkout() {
             <div className="total total--sub"><span>Envío</span><span>{totals.toCoordinate ? 'A coordinar' : totals.free || !totals.fee ? 'Gratis' : formatPrice(totals.fee)}</span></div>
           )}
           <div className="total"><span>Total</span><strong>{formatPrice(totals.total)}</strong></div>
-          <button type="submit" className="btn btn--gold btn--full" disabled={missing > 0}><WhatsAppIcon /> Confirmar por WhatsApp</button>
+          {error && <p className="form-error form-error--block" role="alert">{error}</p>}
+          <button type="submit" className="btn btn--gold btn--full" disabled={missing > 0 || sending} aria-busy={sending}><WhatsAppIcon /> {sending ? 'Enviando pedido…' : 'Confirmar por WhatsApp'}</button>
         </aside>
       </form>
     </div>

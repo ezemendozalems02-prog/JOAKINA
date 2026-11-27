@@ -43,11 +43,20 @@ export const nextDays = (count) => Array.from({ length: count }, (_, i) => {
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']
 
-/** Un día está cerrado si algún horario marcado "Cerrado" lo nombra (ej. "Lunes"). */
+/**
+ * Un día está cerrado según el horario por día (businessHours: [{ weekday, closed }]).
+ * Compatibilidad: con el formato de texto viejo ([{ day, time }]) busca el día marcado "Cerrado".
+ */
 export function isClosed(iso, hours = []) {
-  const name = WEEKDAYS[parseISO(iso).getDay()]
+  const dow = parseISO(iso).getDay()
+  if (hours.some((h) => 'weekday' in h)) return !!hours.find((h) => h.weekday === dow)?.closed
+  const name = WEEKDAYS[dow]
   return hours.some((h) => /cerrado/i.test(h.time) && norm(h.day).includes(name))
 }
+
+// Con base de datos real no hay ocupación simulada: sólo cuentan las reservas guardadas.
+let simulate = true
+export const setSimulation = (on) => { simulate = on }
 
 export function isPast(iso, time) {
   const now = new Date()
@@ -78,9 +87,9 @@ function simulatedBusy(iso, time, tableId) {
 
 export function isTableFree(iso, time, table, reservations) {
   const ids = members(table)
-  if (ids.some((id) => simulatedBusy(iso, time, id))) return false
+  if (simulate && ids.some((id) => simulatedBusy(iso, time, id))) return false
   return !reservations.some((r) => {
-    if (r.status !== 'confirmada' || r.date !== iso) return false
+    if (!['confirmada', 'pendiente'].includes(r.status) || r.date !== iso) return false
     if (Math.abs(toMinutes(r.time) - toMinutes(time)) >= STAY) return false
     const booked = tableById(r.tableId)
     return booked && members(booked).some((id) => ids.includes(id))
