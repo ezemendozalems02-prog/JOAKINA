@@ -1,0 +1,89 @@
+/* Digital Card · Joakina Sushi Art — hoja propia, liviana, pensada para el celular. */
+:root {
+  --black: #080808; --coal: #141414; --ink: #202020; --ivory: #F5F2EC; --gold: #C6A66B; --gold-d: #A98A55;
+  --muted: rgba(245, 242, 236, 0.62); --line: rgba(245, 242, 236, 0.1); --line-gold: rgba(198, 166, 107, 0.3);
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif; --sans: 'Manrope Variable', system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--black); }
+body { min-height: 100svh; background: var(--black); color: var(--ivory); font-family: var(--sans); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+img { display: block; max-width: 100%; }
+
+.dc { position: relative; width: 100%; max-width: 480px; min-height: 100svh; margin-inline: auto; padding-bottom: max(28px, env(safe-area-inset-bottom)); background: var(--black); }
+@media (min-width: 560px) { .dc { border-inline: 1px solid var(--line); } }
+.dc--loading { display: grid; place-items: center; color: var(--gold); }
+.dc--loading svg { animation: dc-breathe 1.6s ease-in-out infinite; }
+
+/* Encabezado */
+.dc-hero { position: relative; height: min(46svh, 400px); min-height: 280px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.dc-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); animation: dc-zoom 1.8s var(--ease) both; }
+.dc-hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 8, 0.25) 0%, rgba(8, 8, 8, 0.35) 45%, var(--black) 100%); }
+.dc-brand { position: relative; display: grid; justify-items: center; gap: 6px; padding-bottom: 22px; color: var(--ivory); animation: dc-up 1s var(--ease) 0.1s both; }
+.dc-brand__mark { color: var(--ivory); line-height: 0; margin-bottom: 4px; }
+.dc-brand__name { font-family: var(--serif); font-weight: 500; font-size: 34px; letter-spacing: 0.32em; padding-left: 0.32em; line-height: 1; }
+.dc-brand__tag { font-size: 10px; font-weight: 600; letter-spacing: 0.5em; padding-left: 0.5em; color: var(--gold); }
+.dc-brand__logo { max-height: 96px; max-width: 220px; object-fit: contain; }
+
+.dc-intro { display: grid; justify-items: center; gap: 10px; padding: 8px 24px 26px; text-align: center; animation: dc-up 1s var(--ease) 0.2s both; }
+.dc-intro h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 9vw, 40px); line-height: 1.05; }
+.dc-subtitle { font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+.dc-line { width: 56px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 6px 0 2px; }
+.dc-desc { max-width: 32ch; font-size: 14px; line-height: 1.65; color: var(--muted); }
+
+/* Acciones */
+.dc-actions { display: grid; gap: 10px; padding-inline: 18px; }
+.dc-action {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; min-height: 76px;
+  padding: 14px 16px 14px 14px; text-align: left; background: linear-gradient(180deg, rgba(245, 242, 236, 0.035), rgba(245, 242, 236, 0.012));
+  border: 1px solid var(--line); border-radius: 2px; -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.35s, background 0.35s, transform 0.2s var(--ease);
+  animation: dc-up 0.9s var(--ease) both;
+}
+.dc-action:active { transform: scale(0.985); border-color: var(--line-gold); background: rgba(198, 166, 107, 0.06); }
+@media (hover: hover) { .dc-action:hover { border-color: var(--line-gold); background: rgba(198, 166, 107, 0.05); } .dc-action:hover .dc-action__go { transform: translateX(3px); color: var(--gold); } }
+.dc-icon { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-gold); border-radius: 50%; color: var(--gold); flex: none; }
+.dc-icon--lg { width: 56px; height: 56px; margin-bottom: 4px; }
+.dc-action__text { display: grid; gap: 4px; min-width: 0; }
+.dc-action__text b { font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.1; letter-spacing: 0.01em; }
+.dc-action__text small { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.dc-action__go { color: rgba(245, 242, 236, 0.35); transition: transform 0.3s var(--ease), color 0.3s; }
+
+.dc-foot { display: grid; justify-items: center; gap: 8px; padding: 36px 16px 8px; color: var(--gold-d); }
+.dc-foot a { font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(245, 242, 236, 0.4); padding: 8px; }
+
+/* Wi-Fi */
+.dc-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.72); animation: dc-fade 0.3s both; }
+@media (min-width: 560px) { .dc-modal { align-items: center; } }
+.dc-sheet {
+  position: relative; display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 440px; max-height: 92svh; overflow-y: auto;
+  padding: 34px 22px max(24px, env(safe-area-inset-bottom)); text-align: center; background: var(--coal); border-top: 1px solid var(--line-gold);
+  animation: dc-sheet 0.45s var(--ease) both;
+}
+@media (min-width: 560px) { .dc-sheet { border: 1px solid var(--line-gold); } }
+.dc-sheet h2 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1; }
+.dc-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); }
+.dc-wifi { display: grid; gap: 10px; width: 100%; }
+.dc-wifi div { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); text-align: left; }
+.dc-wifi dt { font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.dc-wifi dd { font-size: 17px; word-break: break-all; }
+.dc-pass { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 16px; letter-spacing: 0.04em; }
+.dc-qr { width: 200px; height: 200px; padding: 8px; background: var(--ivory); }
+.dc-qr span, .dc-qr svg { display: block; width: 100%; height: 100%; }
+.dc-qr__loading { background: linear-gradient(90deg, #e9e5dc, #f5f2ec, #e9e5dc); background-size: 200% 100%; animation: dc-shimmer 1.2s linear infinite; }
+.dc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 18px; border: 1px solid var(--line-gold); color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.dc-btn--gold { background: var(--gold); border-color: var(--gold); color: var(--black); }
+.dc-muted { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.dc-small { font-size: 12.5px; max-width: 34ch; }
+
+@keyframes dc-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes dc-zoom { from { opacity: 0; transform: scale(1.14); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes dc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dc-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dc-breathe { 50% { opacity: 0.4; } }
+@keyframes dc-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; } }

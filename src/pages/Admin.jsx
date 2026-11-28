@@ -6,10 +6,11 @@ import { TABLES, CUSTOM_TABLE, deleteReservation, loadReservations, setReservati
 import { hasDb } from '../lib/supabase'
 import * as db from '../lib/db'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, Eye, EyeOff, Image as ImageIcon, Images, Info, Bike, CalendarDays, Gem, LayoutDashboard, LogOut, Megaphone, Menu as MenuIcon, RotateCcw, Save, Tag, UtensilsCrossed } from 'lucide-react'
+import { ArrowUpRight, Eye, EyeOff, Image as ImageIcon, Images, Info, Bike, CalendarDays, Gem, LayoutDashboard, LogOut, Megaphone, Nfc, Menu as MenuIcon, RotateCcw, Save, Tag, UtensilsCrossed } from 'lucide-react'
 import { Isotype } from '../components/Logo'
 import AdminClub from './AdminClub'
 import AdminImages from './AdminImages'
+import AdminCard from './AdminCard'
 import { BannersEditor, MenuEditor, PromosEditor } from './AdminCatalog'
 import { orderPoints, summaryForMember } from '../club/store'
 import { Btn, Card, C, Divider, f, ImgInput, Inp, SaveError, Sel, SectionHeader, Toast, Toggle, Txt, base, useSaver } from './adminUi'
@@ -658,6 +659,7 @@ const NAV = [
   { id: 'galeria',   label: 'Galería',      icon: Images },
   { id: 'pedidos',   label: 'Delivery / Take Away', icon: Bike },
   { id: 'club',      label: 'Joakina Club', icon: Gem },
+  { id: 'card',      label: 'Digital Card / NFC', icon: Nfc },
   { id: 'reservas',  label: 'Reservas',     icon: CalendarDays },
   { id: 'info',      label: 'Información',  icon: Info },
 ]
@@ -681,6 +683,7 @@ function AdminPanel({ onLogout }) {
     galeria:   <GaleriaEditor />,
     pedidos:   <PedidosEditor />,
     club:      <ClubAdminSection />,
+    card:      <AdminCard />,
     reservas:  <ReservasEditor />,
     info:      <InfoEditor />,
   }

@@ -51,6 +51,8 @@ export const DEFAULT_DATA = {
   promos: [],
   // Banners de la portada (debajo del hero).
   banners: [],
+  // Digital Card (NFC / QR) en /joaquina: se completa con los valores de src/card/config.js.
+  digitalCard: {},
 
   menu: catalogToMenu(),
 

@@ -73,6 +73,18 @@ e imágenes de cada sección.
 **Joakina Club**: oculto por defecto (`restaurant_settings.club_visible = false`); la web muestra
 «Próximamente». Se publica desde el panel → Joakina Club → *Visibilidad en la web*. No se borra ningún dato.
 
+## Digital Card (NFC / QR) — `/joaquina`
+
+Página propia (`joaquina.html` + `src/card/`), independiente de la web: no carga el resto del sitio ni el
+cliente de Supabase. También responde en `/joakina`. No figura en el menú y lleva `noindex`.
+- Se administra en el panel → **Digital Card / NFC** (textos, foto, logo, botones, orden, íconos, Wi-Fi,
+  vista previa en vivo, enlaces y QR para imprimir, estadísticas).
+- Config pública en `restaurant_settings.digital_card` (en caché 10 min en el teléfono). La contraseña del
+  Wi-Fi está en `digital_card_wifi` (sólo admin) y se entrega con `digital_card_wifi()` al abrir el Wi-Fi.
+- Analíticas: contadores diarios (`digital_card_stats`) enviados en un solo lote por visita con
+  `track_digital_card()`. `?src=nfc` / `?src=qr` indican el origen. Sin datos personales.
+- SQL: `supabase/sql/07_digital_card.sql`.
+
 ## Joakina Club (fidelización)
 
 Sistema de puntos, niveles, recompensas, desafíos y canjes, integrado con los pedidos.

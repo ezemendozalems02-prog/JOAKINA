@@ -67,6 +67,7 @@ export async function loadSite() {
       clubVisible: s.club_visible === true,
     },
     images: s.images ?? {},
+    digitalCard: s.digital_card ?? {},
     gallery: Array.isArray(s.gallery) ? s.gallery : [],
     businessHours: hours.map((h) => ({ weekday: h.weekday, closed: h.closed, opens: hhmm(h.opens_at), closes: hhmm(h.closes_at) })),
     service: {
@@ -279,6 +280,25 @@ export async function setProductImage(productId, url, alt = '') {
   const rows = must(await supabase.from('products').update({ image_url: url }).eq('id', productId).select('id'))
   if (!rows.length) throw new DbError('No se encontró el producto o no tenés permiso.')
   await supabase.from('product_images').insert({ product_id: productId, url, alt })
+}
+
+// ── Digital Card (NFC / QR) ─────────────────────────────────────────
+export const saveDigitalCard = async (card) => must(await supabase.from('restaurant_settings').update({ digital_card: card }).eq('id', 1))
+
+/** Wi-Fi completo (sólo administradores: la tabla está protegida por RLS). */
+export async function loadCardWifi() {
+  const row = must(await supabase.from('digital_card_wifi').select('ssid, password, security, hidden, visible').eq('id', 1).maybeSingle())
+  return row ?? { ssid: '', password: '', security: 'WPA', hidden: false, visible: true }
+}
+export async function saveCardWifi(w) {
+  must(await supabase.from('digital_card_wifi').upsert({
+    id: 1, ssid: str(w.ssid).trim(), password: w.security === 'nopass' ? '' : str(w.password),
+    security: w.security, hidden: !!w.hidden, visible: w.visible !== false,
+  }))
+}
+/** Contadores diarios desde `from` (YYYY-MM-DD). */
+export async function loadCardStats(from) {
+  return must(await supabase.from('digital_card_stats').select('day, event, source, count').gte('day', from))
 }
 
 // ── Pedidos ─────────────────────────────────────────────────────────

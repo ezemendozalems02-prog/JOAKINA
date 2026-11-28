@@ -126,6 +126,9 @@ export function SiteProvider({ children }) {
     updatePromos:   (promos)  => save('promos', promos, db.savePromos),
     updateBanners:  (banners) => save('banners', banners, db.saveBanners),
     updateService:  (service) => save('service', service, (_, v) => db.saveService(v)),
+    updateDigitalCard: (card) => save('digitalCard', card, (_, v) => db.saveDigitalCard(v)),
+    // Sólo modo local: con Supabase el Wi-Fi se guarda aparte, en una tabla protegida.
+    updateLocalCardWifi: (wifi) => save('digitalCardWifi', wifi, async () => {}),
     resetAll: () => {
       if (hasDb) return
       try { localStorage.removeItem(KEY) } catch { /* almacenamiento no disponible */ }

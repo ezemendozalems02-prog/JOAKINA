@@ -76,7 +76,7 @@ push([...TABLES, CUSTOM_TABLE].map((t, i) => `  (${q(t.id)}, ${q(t.label)}, ${t.
 push('on conflict (id) do nothing;', '')
 
 writeFileSync('supabase/sql/05_seed.sql', out.join('\n'))
-const files = ['01_schema', '02_functions', '03_security', '04_storage', '05_seed']
+const files = ['01_schema', '02_functions', '03_security', '04_storage', '05_seed', '07_digital_card']
 const full = files.map((f) => readFileSync(`supabase/sql/${f}.sql`, 'utf8')).join('\n\n')
 writeFileSync('supabase/joakina_completo.sql', full)
 console.log(`OK · ${CATALOG.length} categorías · ${products} productos · ${options} opciones de venta · ${variants.length} variantes · ${addons.length} vínculos de adicionales`)

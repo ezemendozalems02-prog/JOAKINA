@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/((?!img/|assets/|brand/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/(joaquina|joakina)", "destination": "/joaquina.html" },
+    { "source": "/((?!img/|assets/|brand/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(joaquina|joakina|joaquina.html)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
 }
