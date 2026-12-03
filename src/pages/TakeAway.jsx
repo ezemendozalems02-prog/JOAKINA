@@ -19,7 +19,7 @@ export default function TakeAway() {
   useEffect(() => { if (requestedMode === 'delivery') setMode('delivery') }, [requestedMode, setMode])
 
   const categories = useMemo(() => Object.entries(data.menu).filter(([, value]) => value.active !== false)
-    .map(([key, value]) => ({ key, label: value.label, items: value.items.filter((i) => i.visible !== false) }))
+    .map(([key, value]) => ({ key, label: value.label, items: value.items.filter((i) => i.visible !== false && i.showDelivery !== false) }))
     .filter((c) => c.items.length), [data.menu])
 
   const shown = category === 'todos' ? categories : categories.filter((c) => c.key === category)

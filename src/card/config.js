@@ -31,7 +31,7 @@ export const DEFAULT_CARD = {
   actions: DEFAULT_ACTIONS,
 }
 
-export const DEFAULT_WIFI = { ssid: '', password: '', security: 'WPA', hidden: false, visible: true }
+export const DEFAULT_WIFI = { ssid: '', password: '', security: 'WPA', hidden: false, visible: true, qrImage: '' }
 
 /** Completa una configuración guardada con los valores por defecto (y respeta el orden guardado). */
 export function normalizeCard(saved) {

@@ -59,6 +59,9 @@ create table if not exists public.products (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+-- Dónde se muestra cada plato: carta del local, carta de delivery (pedidos online) o ambas.
+alter table public.products add column if not exists in_menu     boolean not null default true;
+alter table public.products add column if not exists in_delivery boolean not null default true;
 create index if not exists products_category_sort_idx on public.products (category_id, sort);
 create index if not exists products_featured_idx on public.products (featured) where featured;
 
@@ -391,7 +394,7 @@ begin
     select * into prod from public.products where id = (it ->> 'product_id')::uuid;
     if not found then raise exception 'Un producto del pedido ya no existe en la carta.' using errcode = 'P0001'; end if;
     select * into cat from public.categories where id = prod.category_id;
-    if not prod.active or not prod.available or not cat.active then
+    if not prod.active or not prod.available or not prod.in_delivery or not cat.active then
       raise exception '% no está disponible en este momento.', prod.name using errcode = 'P0001';
     end if;
 
@@ -438,7 +441,7 @@ begin
       if jsonb_array_length(it -> 'addons') > 12 then raise exception 'Demasiados adicionales.' using errcode = 'P0001'; end if;
       for ad in select value from jsonb_array_elements(it -> 'addons') loop
         if not public.is_uuid(ad ->> 'product_id') then raise exception 'Adicional inválido.' using errcode = 'P0001'; end if;
-        select * into addon from public.products where id = (ad ->> 'product_id')::uuid and active and available;
+        select * into addon from public.products where id = (ad ->> 'product_id')::uuid and active and available and in_delivery;
         if not found or not exists (
           select 1 from public.product_addons pa
           where pa.addon_product_id = addon.id and (pa.product_id = prod.id or pa.category_id = prod.category_id)) then
@@ -1009,6 +1012,9 @@ create table if not exists public.digital_card_wifi (
   updated_at timestamptz not null default now()
 );
 insert into public.digital_card_wifi (id) values (1) on conflict (id) do nothing;
+-- Imagen opcional con el QR del Wi-Fi (por ejemplo, la del router). Va acá y no en la config
+-- pública porque el QR contiene la contraseña.
+alter table public.digital_card_wifi add column if not exists qr_image text not null default '' check (char_length(qr_image) <= 1000);
 
 create table if not exists public.digital_card_stats (
   day    date not null,
@@ -1028,9 +1034,10 @@ end $$;
 
 -- ── Wi-Fi para el visitante ─────────────────────────────────────────
 -- Sólo devuelve datos si el Wi-Fi está activo en la tarjeta y tiene nombre de red.
-create or replace function public.digital_card_wifi() returns table (ssid text, password text, security text, hidden boolean)
+drop function if exists public.digital_card_wifi();
+create function public.digital_card_wifi() returns table (ssid text, password text, security text, hidden boolean, qr_image text)
 language sql stable security definer set search_path = '' as $$
-  select w.ssid, w.password, w.security, w.hidden
+  select w.ssid, w.password, w.security, w.hidden, w.qr_image
   from public.digital_card_wifi w, public.restaurant_settings s
   where w.id = 1 and s.id = 1 and w.visible and w.ssid <> ''
     and exists (select 1 from jsonb_array_elements(coalesce(s.digital_card -> 'actions', '[]'::jsonb)) a

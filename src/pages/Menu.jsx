@@ -15,7 +15,7 @@ export default function Menu() {
   useTitle('Carta', 'Carta de Joakina Sushi Art: entradas, sushi clásico, rolls especiales y calientes, niguiris, geishas, combinados y platos principales.')
 
   const categories = useMemo(() => Object.entries(data.menu).filter(([, value]) => value.active !== false)
-    .map(([key, value]) => ({ key, ...value, items: value.items.filter((i) => i.visible !== false) }))
+    .map(([key, value]) => ({ key, ...value, items: value.items.filter((i) => i.visible !== false && i.showMenu !== false) }))
     .filter((c) => c.items.length), [data.menu])
 
   const [active, setActive] = useState(categories[0]?.key)

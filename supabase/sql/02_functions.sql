@@ -115,7 +115,7 @@ begin
     select * into prod from public.products where id = (it ->> 'product_id')::uuid;
     if not found then raise exception 'Un producto del pedido ya no existe en la carta.' using errcode = 'P0001'; end if;
     select * into cat from public.categories where id = prod.category_id;
-    if not prod.active or not prod.available or not cat.active then
+    if not prod.active or not prod.available or not prod.in_delivery or not cat.active then
       raise exception '% no está disponible en este momento.', prod.name using errcode = 'P0001';
     end if;
 
@@ -162,7 +162,7 @@ begin
       if jsonb_array_length(it -> 'addons') > 12 then raise exception 'Demasiados adicionales.' using errcode = 'P0001'; end if;
       for ad in select value from jsonb_array_elements(it -> 'addons') loop
         if not public.is_uuid(ad ->> 'product_id') then raise exception 'Adicional inválido.' using errcode = 'P0001'; end if;
-        select * into addon from public.products where id = (ad ->> 'product_id')::uuid and active and available;
+        select * into addon from public.products where id = (ad ->> 'product_id')::uuid and active and available and in_delivery;
         if not found or not exists (
           select 1 from public.product_addons pa
           where pa.addon_product_id = addon.id and (pa.product_id = prod.id or pa.category_id = prod.category_id)) then

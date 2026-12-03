@@ -59,6 +59,9 @@ create table if not exists public.products (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+-- Dónde se muestra cada plato: carta del local, carta de delivery (pedidos online) o ambas.
+alter table public.products add column if not exists in_menu     boolean not null default true;
+alter table public.products add column if not exists in_delivery boolean not null default true;
 create index if not exists products_category_sort_idx on public.products (category_id, sort);
 create index if not exists products_featured_idx on public.products (featured) where featured;
 

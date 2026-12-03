@@ -6,7 +6,7 @@ import { TABLES, CUSTOM_TABLE, deleteReservation, loadReservations, setReservati
 import { hasDb } from '../lib/supabase'
 import * as db from '../lib/db'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, Eye, EyeOff, Image as ImageIcon, Images, Info, Bike, CalendarDays, Gem, LayoutDashboard, LogOut, Megaphone, Nfc, Menu as MenuIcon, RotateCcw, Save, Tag, UtensilsCrossed } from 'lucide-react'
+import { ArrowUpRight, Eye, EyeOff, Image as ImageIcon, Images, Info, Bike, CalendarDays, Gem, LayoutDashboard, LogOut, Megaphone, Nfc, Menu as MenuIcon, RotateCcw, Save, ShoppingBag, Tag, UtensilsCrossed } from 'lucide-react'
 import { Isotype } from '../components/Logo'
 import AdminClub from './AdminClub'
 import AdminImages from './AdminImages'
@@ -652,7 +652,8 @@ function ReservasEditor() {
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard',    icon: LayoutDashboard },
-  { id: 'menu',      label: 'Carta',        icon: UtensilsCrossed },
+  { id: 'menu',      label: 'Carta del local', icon: UtensilsCrossed },
+  { id: 'delivery',  label: 'Carta delivery',  icon: ShoppingBag },
   { id: 'promos',    label: 'Promos',       icon: Tag },
   { id: 'fotos',     label: 'Gestor de imágenes', icon: ImageIcon },
   { id: 'portada',   label: 'Banners y portada',  icon: Megaphone },
@@ -676,7 +677,8 @@ function AdminPanel({ onLogout }) {
 
   const SECTIONS = {
     dashboard: <Dashboard data={data} setSection={setSection} />,
-    menu:      <MenuEditor />,
+    menu:      <MenuEditor key="menu" channel="menu" />,
+    delivery:  <MenuEditor key="delivery" channel="delivery" />,
     promos:    <PromosEditor />,
     fotos:     null,
     portada:   <PortadaEditor />,

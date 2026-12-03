@@ -34,7 +34,7 @@ export function CartProvider({ children }) {
   const items = useMemo(() => {
     const products = allProducts(data.menu)
     return lines.flatMap((line) => {
-      const product = products.find((p) => (p.id === line.id || p.slug === line.id) && p.visible !== false && p.available !== false)
+      const product = products.find((p) => (p.id === line.id || p.slug === line.id) && p.visible !== false && p.available !== false && p.showDelivery !== false)
       if (!product) return []
       const variants = activeVariants(product)
       const variant = variants.find((v) => v.id === line.variantId || v.slug === line.variantId) ?? (variants.length ? null : undefined)

@@ -83,7 +83,7 @@ function Experience({ images }) {
 
 function Featured({ menu }) {
   const products = Object.values(menu).flatMap((category) =>
-    category.items.filter((p) => p.featured && p.visible !== false).map((product) => ({ product, category: category.label })))
+    category.items.filter((p) => p.featured && p.visible !== false && p.showMenu !== false).map((product) => ({ product, category: category.label })))
   if (!products.length) return null
   return (
     <section className="section section--alt">
@@ -102,7 +102,7 @@ function Featured({ menu }) {
 }
 
 function Combos({ image, menu }) {
-  const combos = menu.combinados?.items.filter((p) => p.visible !== false) ?? []
+  const combos = menu.combinados?.items.filter((p) => p.visible !== false && p.showMenu !== false) ?? []
   return (
     <section className="combos-home">
       <Photo className="combos-home__img" src={image} alt="Bandeja de sushi para compartir" sizes="(max-width: 800px) 100vw, 62vw" />
@@ -167,7 +167,7 @@ function Promos({ promos, menu }) {
         <div className="promo-cards">
           {live.map((p, i) => {
             const product = products.find((x) => x.id === p.productId && x.visible !== false)
-            const simple = product && product.available !== false && (toInt(product.price) > 0 || toInt(p.promoPrice) > 0) && !(product.variants ?? []).some((v) => v.active !== false) && !(product.choices ?? []).length
+            const simple = product && product.available !== false && product.showDelivery !== false && (toInt(product.price) > 0 || toInt(p.promoPrice) > 0) && !(product.variants ?? []).some((v) => v.active !== false) && !(product.choices ?? []).length
             const price = String(p.promoPrice ?? '').trim() !== '' ? toInt(p.promoPrice) : null
             return (
               <Reveal key={p.id} delay={i * 0.06}>

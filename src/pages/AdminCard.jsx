@@ -140,18 +140,20 @@ function WifiEditor({ wifi, setWifi }) {
               </div>
             </div>
           )}
+          <ImgInput label="Imagen del QR (opcional; vacío = se genera sola)" value={wifi.qrImage ?? ''} onChange={(v) => set('qrImage', v)} folder="digital-card" preview={false} />
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontFamily: f.sans, fontSize: 13, color: C.subtle, cursor: 'pointer' }}>
             <input type="checkbox" checked={!!wifi.hidden} onChange={(e) => set('hidden', e.target.checked)} style={{ accentColor: C.gold }} /> Es una red oculta
           </label>
           <p style={{ fontFamily: f.sans, fontSize: 12, color: C.muted, lineHeight: 1.6, marginTop: 12 }}>
-            La contraseña no forma parte de la configuración pública ni de las estadísticas: la tarjeta la pide sólo cuando un cliente toca «Wi-Fi».
+            La contraseña y la imagen del QR no forman parte de la configuración pública ni de las estadísticas: la tarjeta las pide sólo cuando un cliente toca «Wi-Fi».
           </p>
         </div>
         <div style={{ display: 'grid', justifyItems: 'center', gap: 10, alignContent: 'start' }}>
-          <div style={{ width: 168, height: 168, background: '#fff', padding: 6, display: 'grid', placeItems: 'center' }} role="img" aria-label="Código QR del Wi-Fi">
-            {svg ? <span style={{ display: 'block', width: '100%', height: '100%' }} dangerouslySetInnerHTML={{ __html: svg }} /> : <span style={{ fontFamily: f.sans, fontSize: 11, color: '#666', textAlign: 'center', padding: 10 }}>Completá la red para generar el QR</span>}
+          <div style={{ width: 168, minHeight: 168, background: '#fff', padding: wifi.qrImage ? 0 : 6, display: 'grid', placeItems: 'center' }} role="img" aria-label="Código QR del Wi-Fi">
+            {wifi.qrImage ? <img src={wifi.qrImage} alt="" style={{ display: 'block', width: '100%', height: 'auto' }} /> : svg ? <span style={{ display: 'block', width: '100%', height: '100%' }} dangerouslySetInnerHTML={{ __html: svg }} /> : <span style={{ fontFamily: f.sans, fontSize: 11, color: '#666', textAlign: 'center', padding: 10 }}>Completá la red para generar el QR</span>}
           </div>
-          {ready && <Btn small variant="outline" onClick={() => downloadQr(wifiQrText(wifi), 'wifi-joakina', 'png')}><Download size={12} style={{ verticalAlign: -2, marginRight: 4 }} />QR del Wi-Fi para imprimir</Btn>}
+          <p style={{ fontFamily: f.sans, fontSize: 11, color: C.muted, textAlign: 'center', maxWidth: 200, lineHeight: 1.5 }}>{wifi.qrImage ? 'Se muestra la imagen subida, con la contraseña abajo.' : 'QR generado con la red y la contraseña.'}</p>
+          {ready && !wifi.qrImage && <Btn small variant="outline" onClick={() => downloadQr(wifiQrText(wifi), 'wifi-joakina', 'png')}><Download size={12} style={{ verticalAlign: -2, marginRight: 4 }} />QR del Wi-Fi para imprimir</Btn>}
         </div>
       </div>
     </Card>

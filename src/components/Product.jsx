@@ -31,18 +31,20 @@ function useAddToCart(product) {
   const soldOut = product.available === false
   // Sin precio cargado: se muestra «Consultar precio» y no se puede agregar al pedido.
   const noPrice = basePrice(product, currentVariant?.id, data.promos) <= 0
+  // Plato sólo de la carta del local: se ve, pero no se pide online.
+  const localOnly = product.showDelivery === false
   const consultUrl = whatsappUrl(data.info.whatsapp, `Hola Joakina Sushi! Quería consultar el precio de ${product.name}.`)
 
   const togglePick = (key) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]))
   const submit = () => {
-    if (soldOut || noPrice) return
+    if (soldOut || noPrice || localOnly) return
     const label = [currentVariant?.name, choice, ...chosenAddons.map((a) => `+ ${a.name}`)].filter(Boolean).join(' · ')
     add(product, { variantId: currentVariant?.id ?? '', choice, addons: chosenAddons.map((a) => ({ id: a.id, choice: a.choice })), label })
     setAdded(true)
     setPicked([])
     setTimeout(() => setAdded(false), 1100)
   }
-  return { variants, variantId: currentVariant?.id, setVariantId, choice, setChoice, addons, picked, togglePick, price, regular, promo, soldOut, noPrice, consultUrl, added, submit }
+  return { variants, variantId: currentVariant?.id, setVariantId, choice, setChoice, addons, picked, togglePick, price, regular, promo, soldOut, noPrice, localOnly, consultUrl, added, submit }
 }
 
 function Chips({ label, options, value, onChange }) {
@@ -74,7 +76,7 @@ function Options({ product, state }) {
 
 function Addons({ product, state }) {
   const [open, setOpen] = useState(false)
-  if (!state.addons.length || state.soldOut || state.noPrice) return null
+  if (!state.addons.length || state.soldOut || state.noPrice || state.localOnly) return null
   const count = state.picked.length
   return (
     <div className={`addons ${open ? 'is-open' : ''}`}>
@@ -111,6 +113,7 @@ function Price({ state, lg }) {
 
 function AddButton({ state, name }) {
   if (state.noPrice) return <a className="add add--ask" href={state.consultUrl} target="_blank" rel="noopener noreferrer" aria-label={`Consultar precio de ${name} por WhatsApp`}>Consultar</a>
+  if (state.localOnly) return <span className="add is-soldout" aria-label={`${name}: disponible sólo en el local`}>Sólo en el local</span>
   if (state.soldOut) return <span className="add is-soldout" aria-label={`${name}: sin stock por hoy`}>Sin stock hoy</span>
   return (
     <button className={`add ${state.added ? 'is-added' : ''}`} onClick={state.submit} aria-label={`Agregar ${name} al pedido`}>

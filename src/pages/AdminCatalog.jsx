@@ -45,7 +45,7 @@ const move = (list, i, d) => {
 }
 
 // ── CARTA ──────────────────────────────────────────────────────────
-const EMPTY_ITEM = { name: '', description: '', price: '', units: '', image: '', badge: '', choices: [], variants: [], visible: true, available: true, featured: false }
+const EMPTY_ITEM = { name: '', description: '', price: '', units: '', image: '', badge: '', choices: [], variants: [], visible: true, available: true, featured: false, showMenu: true, showDelivery: true }
 
 function VariantsEditor({ variants, onChange }) {
   const set = (i, field, value) => onChange(variants.map((v, j) => (j === i ? { ...v, [field]: value } : v)))
@@ -66,6 +66,21 @@ function VariantsEditor({ variants, onChange }) {
   )
 }
 
+const CHANNELS = {
+  menu: { field: 'showMenu', title: 'Carta del local', short: 'la carta', page: '/menu', other: 'Carta delivery' },
+  delivery: { field: 'showDelivery', title: 'Carta delivery', short: 'delivery', page: '/takeaway', other: 'Carta del local' },
+}
+
+/** Interruptor «aparece en …» de cada plato. */
+function ChannelChip({ on, onClick, label }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} title={on ? `Aparece en ${label}. Tocá para quitarlo.` : `No aparece en ${label}. Tocá para sumarlo.`}
+      style={{ fontFamily: f.sans, fontSize: 10, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '8px 10px', cursor: 'pointer', whiteSpace: 'nowrap', border: `1px solid ${on ? C.gold : C.border}`, background: on ? 'rgba(198,166,107,0.14)' : 'transparent', color: on ? C.gold : C.muted }}>
+      {on ? '✓ ' : '+ '}{label}
+    </button>
+  )
+}
+
 function ProductEditor({ item, categories, catKey, onChange, onMove, onDelete, onReorder }) {
   const [open, setOpen] = useState(false)
   const set = (field, value) => onChange({ ...item, [field]: value })
@@ -82,9 +97,14 @@ function ProductEditor({ item, categories, catKey, onChange, onMove, onDelete, o
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
         <Toggle on={visible} onClick={() => set('visible', !visible)} labels={['● Visible', '○ Oculto']} title="Mostrar u ocultar en la carta" />
         <Toggle on={item.available !== false} onClick={() => set('available', item.available === false)} labels={['● Con stock', '○ Sin stock hoy']} title="Si no hay stock se ve en la carta pero no se puede pedir" />
+        <span role="group" aria-label={`Dónde aparece ${item.name}`} style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
+          <ChannelChip on={item.showMenu !== false} onClick={() => set('showMenu', item.showMenu === false)} label="Carta" />
+          <ChannelChip on={item.showDelivery !== false} onClick={() => set('showDelivery', item.showDelivery === false)} label="Delivery" />
+        </span>
         <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontFamily: f.sans, fontSize: 12, color: C.subtle, cursor: 'pointer', padding: '0 6px' }}>
           <input type="checkbox" checked={!!item.featured} onChange={(e) => set('featured', e.target.checked)} style={{ accentColor: C.gold }} /> Destacado
         </label>
+        {item.showMenu === false && item.showDelivery === false && <span style={{ fontFamily: f.sans, fontSize: 11, color: '#facc15' }}>No aparece en ninguna carta</span>}
         {!Number(item.price) && !item.variants?.length && <span style={{ fontFamily: f.sans, fontSize: 11, color: '#facc15' }}>Sin precio: la web muestra «Consultar precio»</span>}
         {item.variants?.length > 0 && <span style={{ fontFamily: f.sans, fontSize: 11, color: C.muted }}>{item.variants.length} variantes</span>}
         <span style={{ flex: 1 }} />
@@ -117,15 +137,18 @@ function ProductEditor({ item, categories, catKey, onChange, onMove, onDelete, o
   )
 }
 
-export function MenuEditor() {
+export function MenuEditor({ channel = 'menu' }) {
+  const ch = CHANNELS[channel]
   const { data, updateMenu, dbMode } = useSite()
+  const [scope, setScope] = useState('here') // here = en esta carta · out = no están · all = todos
   const { draft: menu, setDraft: setMenu, dirty, markSaved, discard } = useDraft(data.menu)
   const saver = useSaver()
   const keys = Object.keys(menu)
   const [cat, setCat] = useState(keys[0])
   const [query, setQuery] = useState('')
   const [adding, setAdding] = useState(false)
-  const [newItem, setNewItem] = useState(EMPTY_ITEM)
+  const newBlank = () => ({ ...EMPTY_ITEM, showMenu: channel === 'menu', showDelivery: channel === 'delivery' })
+  const [newItem, setNewItem] = useState(newBlank)
   const categories = Object.entries(menu)
   const current = menu[cat] ?? menu[keys[0]]
   const addonPool = menu.adicionales?.items ?? []
@@ -142,25 +165,30 @@ export function MenuEditor() {
   const add = () => {
     if (!newItem.name.trim() || !newItem.price) return
     patchCat((c) => { c.items.push({ ...newItem, id: tmpId('n') }) })
-    setNewItem(EMPTY_ITEM); setAdding(false)
+    setNewItem(newBlank()); setAdding(false)
   }
   const save = async () => { if (await saver.run(() => updateMenu(menu))) markSaved() }
 
   const q = query.trim().toLowerCase()
-  const rows = current.items.map((item, idx) => ({ item, idx })).filter(({ item }) => !q || item.name.toLowerCase().includes(q))
-  const total = allProducts(menu).length
+  const inHere = (item) => item[ch.field] !== false
+  const rows = current.items.map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => scope === 'all' || (scope === 'here') === inHere(item))
+    .filter(({ item }) => !q || item.name.toLowerCase().includes(q))
+  const everything = allProducts(menu)
+  const total = everything.filter(inHere).length
+  const outCount = current.items.filter((i) => !inHere(i)).length
 
   return (
     <div>
-      <SectionHeader eyebrow="Contenido" title="Editor de Carta"
-        subtitle={`${total} productos. Editá precios, descripciones, fotos, variantes y stock. ${dbMode ? 'Al guardar, los cambios se ven en la web al instante.' : 'Modo local: los cambios quedan en este navegador.'}`}
-        action={<SaveBar dirty={dirty} saving={saver.saving} onSave={save} onDiscard={discard} text="Guardar carta" />} />
+      <SectionHeader eyebrow="Contenido" title={ch.title}
+        subtitle={`${total} de ${everything.length} platos aparecen en ${ch.short} (${ch.page}). Con los botones «Carta» y «Delivery» de cada plato elegís dónde se muestra: en una, en la otra o en las dos. Precio, foto y stock son los mismos en ambas. ${dbMode ? 'Al guardar, los cambios se ven en la web al instante.' : 'Modo local: los cambios quedan en este navegador.'}`}
+        action={<SaveBar dirty={dirty} saving={saver.saving} onSave={save} onDiscard={discard} text="Guardar" />} />
       <SaveError error={saver.error} />
 
       <div style={{ display: 'flex', borderBottom: `1px solid ${C.border}`, marginBottom: 20, overflowX: 'auto' }}>
         {categories.map(([k, c]) => (
           <button key={k} onClick={() => setCat(k)} style={{ fontFamily: f.sans, fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: cat === k ? C.gold : C.muted, background: 'none', border: 'none', borderBottom: cat === k ? `2px solid ${C.gold}` : '2px solid transparent', padding: '13px 16px', cursor: 'pointer', whiteSpace: 'nowrap', marginBottom: -1 }}>
-            {c.label} <span style={{ color: C.muted, fontWeight: 400 }}>({c.items.length})</span>
+            {c.label} <span style={{ color: C.muted, fontWeight: 400 }}>({c.items.filter(inHere).length})</span>
           </button>
         ))}
       </div>
@@ -185,6 +213,15 @@ export function MenuEditor() {
         )}
       </Card>
 
+      <div role="radiogroup" aria-label="Qué platos mostrar" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+        {[['here', `En ${ch.short}`, current.items.length - outCount], ['out', `No están en ${ch.short}`, outCount], ['all', 'Todos', current.items.length]].map(([k, l, n]) => (
+          <button key={k} type="button" role="radio" aria-checked={scope === k} onClick={() => setScope(k)}
+            style={{ fontFamily: f.sans, fontSize: 11, fontWeight: 600, padding: '8px 12px', cursor: 'pointer', border: `1px solid ${scope === k ? C.gold : C.border}`, background: scope === k ? 'rgba(198,166,107,0.12)' : 'transparent', color: scope === k ? C.gold : C.subtle }}>
+            {l} <span style={{ fontWeight: 400, color: C.muted }}>({n})</span>
+          </button>
+        ))}
+      </div>
+
       <div style={{ position: 'relative', marginBottom: 14 }}>
         <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: C.muted }} />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Buscar en ${current.label}…`} aria-label="Buscar producto" style={{ ...base, paddingLeft: 36 }} {...focus} />
@@ -197,7 +234,7 @@ export function MenuEditor() {
             onDelete={() => patchCat((c) => { c.items.splice(idx, 1) })}
             onReorder={(d) => patchCat((c) => { c.items = move(c.items, idx, d) })} />
         ))}
-        {rows.length === 0 && <p style={{ fontFamily: f.sans, fontSize: 13, color: C.muted }}>No hay productos que coincidan.</p>}
+        {rows.length === 0 && <p style={{ fontFamily: f.sans, fontSize: 13, color: C.muted }}>{scope === 'out' && !q ? `Todos los platos de ${current.label} aparecen en ${ch.short}.` : 'No hay productos que coincidan.'}</p>}
       </div>
 
       <div style={{ marginTop: 10 }}>
@@ -211,11 +248,16 @@ export function MenuEditor() {
             </div>
             <Txt label="Descripción" value={newItem.description} onChange={(e) => setNewItem((v) => ({ ...v, description: e.target.value }))} rows={2} />
             <ImgInput label="Foto (opcional)" value={newItem.image} onChange={(v) => setNewItem((s) => ({ ...s, image: v }))} folder="productos" />
+            <p style={{ ...label, marginBottom: 8 }}>Aparece en</p>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 18 }}>
+              <ChannelChip on={newItem.showMenu} onClick={() => setNewItem((v) => ({ ...v, showMenu: !v.showMenu }))} label="Carta" />
+              <ChannelChip on={newItem.showDelivery} onClick={() => setNewItem((v) => ({ ...v, showDelivery: !v.showDelivery }))} label="Delivery" />
+            </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <Btn onClick={add}>Agregar a la lista</Btn>
               <Btn variant="ghost" onClick={() => setAdding(false)}>Cancelar</Btn>
             </div>
-            <p style={{ fontFamily: f.sans, fontSize: 12, color: C.muted, marginTop: 10 }}>Después tocá <b style={{ color: C.cream }}>Guardar carta</b> para publicarlo.</p>
+            <p style={{ fontFamily: f.sans, fontSize: 12, color: C.muted, marginTop: 10 }}>Después tocá <b style={{ color: C.cream }}>Guardar</b> para publicarlo.</p>
           </Card>
         ) : (
           <Btn full variant="dashed" onClick={() => setAdding(true)}>+ Agregar producto a {current.label}</Btn>

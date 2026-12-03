@@ -48,6 +48,7 @@ export async function loadSite() {
       items: prods.filter((p) => p.category_id === c.id).map((p) => ({
         id: p.id, slug: p.slug, name: p.name, description: p.description, price: String(p.price), units: p.units,
         image: p.image_url ?? '', badge: p.badge, visible: p.active, available: p.available, featured: p.featured,
+        showMenu: p.in_menu !== false, showDelivery: p.in_delivery !== false,
         choices: p.choices ?? [],
         addons: addons.filter((a) => a.product_id === p.id).map((a) => a.addon_product_id),
         variants: (p.product_variants ?? []).sort((a, b) => a.sort - b.sort)
@@ -98,6 +99,7 @@ const productRow = (item, categoryId, sort) => {
     units: str(item.units).trim(), image_url: nullIfEmpty(item.image), badge: str(item.badge),
     choices: (item.choices ?? []).map((c) => c.trim()).filter(Boolean),
     active: item.visible !== false, available: item.available !== false, featured: !!item.featured, sort,
+    in_menu: item.showMenu !== false, in_delivery: item.showDelivery !== false,
   }
 }
 const variantRow = (v, productId, sort) => {
@@ -287,13 +289,15 @@ export const saveDigitalCard = async (card) => must(await supabase.from('restaur
 
 /** Wi-Fi completo (sólo administradores: la tabla está protegida por RLS). */
 export async function loadCardWifi() {
-  const row = must(await supabase.from('digital_card_wifi').select('ssid, password, security, hidden, visible').eq('id', 1).maybeSingle())
-  return row ?? { ssid: '', password: '', security: 'WPA', hidden: false, visible: true }
+  const row = must(await supabase.from('digital_card_wifi').select('ssid, password, security, hidden, visible, qr_image').eq('id', 1).maybeSingle())
+  if (!row) return { ssid: '', password: '', security: 'WPA', hidden: false, visible: true, qrImage: '' }
+  const { qr_image, ...rest } = row
+  return { ...rest, qrImage: qr_image ?? '' }
 }
 export async function saveCardWifi(w) {
   must(await supabase.from('digital_card_wifi').upsert({
     id: 1, ssid: str(w.ssid).trim(), password: w.security === 'nopass' ? '' : str(w.password),
-    security: w.security, hidden: !!w.hidden, visible: w.visible !== false,
+    security: w.security, hidden: !!w.hidden, visible: w.visible !== false, qr_image: str(w.qrImage).trim(),
   }))
 }
 /** Contadores diarios desde `from` (YYYY-MM-DD). */

@@ -37,7 +37,7 @@ function WifiModal({ onClose, previewWifi }) {
 
   const wifi = previewWifi ?? state.wifi
   useEffect(() => {
-    if (!wifi?.ssid) return undefined
+    if (!wifi?.ssid || wifi.qrImage) return undefined
     let alive = true
     // El generador de QR se descarga sólo al abrir el Wi-Fi.
     import('qrcode').then((QR) => QR.toString(wifiQrText(wifi), { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#080808', light: '#F5F2EC' } }))
@@ -55,9 +55,19 @@ function WifiModal({ onClose, previewWifi }) {
 
   const copy = async () => { if (await copyText(wifi.password)) { setCopied(true); setTimeout(() => setCopied(false), 1800) } }
   const download = async () => {
+    const save = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click() }
+    if (wifi.qrImage) {
+      // Imagen subida desde el panel: se descarga como archivo (o se abre si el navegador no deja).
+      try {
+        const blob = await (await fetch(wifi.qrImage)).blob()
+        const url = URL.createObjectURL(blob)
+        save(url, `wifi-joakina.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`)
+        setTimeout(() => URL.revokeObjectURL(url), 4000)
+      } catch { window.open(wifi.qrImage, '_blank', 'noopener') }
+      return
+    }
     const QR = await import('qrcode')
-    const url = await QR.toDataURL(wifiQrText(wifi), { width: 900, margin: 2, color: { dark: '#080808', light: '#FFFFFF' } })
-    const a = document.createElement('a'); a.href = url; a.download = 'wifi-joakina.png'; a.click()
+    save(await QR.toDataURL(wifiQrText(wifi), { width: 900, margin: 2, color: { dark: '#080808', light: '#FFFFFF' } }), 'wifi-joakina.png')
   }
 
   return (
@@ -70,8 +80,13 @@ function WifiModal({ onClose, previewWifi }) {
         {!state.loading && !wifi && <p className="dc-muted">{state.error}</p>}
         {wifi && (
           <>
+            <p className="dc-wifi-net"><small>Red</small>{wifi.ssid}</p>
+            <div className={`dc-qr${wifi.qrImage ? ' dc-qr--img' : ''}`} aria-label={`Código QR para conectarse a ${wifi.ssid}`} role="img">
+              {wifi.qrImage
+                ? <img src={wifi.qrImage} alt="" />
+                : qr ? <span dangerouslySetInnerHTML={{ __html: qr }} /> : <span className="dc-qr__loading" />}
+            </div>
             <dl className="dc-wifi">
-              <div><dt>Red</dt><dd>{wifi.ssid}</dd></div>
               {wifi.security !== 'nopass'
                 ? <div><dt>Contraseña</dt><dd className="dc-pass">{wifi.password}</dd></div>
                 : <div><dt>Contraseña</dt><dd>Red abierta, sin contraseña</dd></div>}
@@ -79,10 +94,7 @@ function WifiModal({ onClose, previewWifi }) {
             {wifi.security !== 'nopass' && (
               <button className="dc-btn dc-btn--gold" onClick={copy}>{copied ? <><Check size={16} /> Contraseña copiada</> : <><Copy size={16} strokeWidth={1.5} /> Copiar contraseña</>}</button>
             )}
-            <div className="dc-qr" aria-label={`Código QR para conectarse a ${wifi.ssid}`} role="img">
-              {qr ? <span dangerouslySetInnerHTML={{ __html: qr }} /> : <span className="dc-qr__loading" />}
-            </div>
-            <p className="dc-muted dc-small">Escaneá este código con la cámara de otro teléfono para conectarte sin escribir la contraseña. En Android también podés guardarlo y abrirlo con Google Lens.</p>
+            <p className="dc-muted dc-small">Escaneá el código con la cámara de otro teléfono para conectarte sin escribir la contraseña. En Android también podés guardarlo y abrirlo con Google Lens.</p>
             <button className="dc-btn" onClick={download}><Download size={16} strokeWidth={1.5} /> Guardar código QR</button>
           </>
         )}

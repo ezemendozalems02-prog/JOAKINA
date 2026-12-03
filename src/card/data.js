@@ -54,7 +54,9 @@ export async function fetchWifi() {
   const res = await fetch(`${URL_}/rest/v1/rpc/digital_card_wifi`, { method: 'POST', headers, body: '{}' })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const [row] = await res.json()
-  return row ?? null
+  if (!row) return null
+  const { qr_image, ...rest } = row
+  return { ...rest, qrImage: qr_image ?? '' }
 }
 
 // ── Analíticas ──────────────────────────────────────────────────────

@@ -40,7 +40,7 @@ export function addonOptions(product, category, products) {
   const ids = product.addons?.length ? product.addons : (category?.addons ?? [])
   return ids.flatMap((id) => {
     const addon = products.find((p) => p.id === id || p.slug === id)
-    if (!addon || addon.visible === false || addon.available === false) return []
+    if (!addon || addon.visible === false || addon.available === false || addon.showDelivery === false) return []
     const price = toInt(addon.price)
     if (addon.choices?.length) {
       return addon.choices.map((choice) => ({ key: `${addon.id}|${choice}`, id: addon.id, choice, name: `${addon.name} ${choice}`, price }))

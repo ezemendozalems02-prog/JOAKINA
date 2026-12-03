@@ -19,6 +19,9 @@ create table if not exists public.digital_card_wifi (
   updated_at timestamptz not null default now()
 );
 insert into public.digital_card_wifi (id) values (1) on conflict (id) do nothing;
+-- Imagen opcional con el QR del Wi-Fi (por ejemplo, la del router). Va acá y no en la config
+-- pública porque el QR contiene la contraseña.
+alter table public.digital_card_wifi add column if not exists qr_image text not null default '' check (char_length(qr_image) <= 1000);
 
 create table if not exists public.digital_card_stats (
   day    date not null,
@@ -38,9 +41,10 @@ end $$;
 
 -- ── Wi-Fi para el visitante ─────────────────────────────────────────
 -- Sólo devuelve datos si el Wi-Fi está activo en la tarjeta y tiene nombre de red.
-create or replace function public.digital_card_wifi() returns table (ssid text, password text, security text, hidden boolean)
+drop function if exists public.digital_card_wifi();
+create function public.digital_card_wifi() returns table (ssid text, password text, security text, hidden boolean, qr_image text)
 language sql stable security definer set search_path = '' as $$
-  select w.ssid, w.password, w.security, w.hidden
+  select w.ssid, w.password, w.security, w.hidden, w.qr_image
   from public.digital_card_wifi w, public.restaurant_settings s
   where w.id = 1 and s.id = 1 and w.visible and w.ssid <> ''
     and exists (select 1 from jsonb_array_elements(coalesce(s.digital_card -> 'actions', '[]'::jsonb)) a
