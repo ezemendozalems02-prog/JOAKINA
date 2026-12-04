@@ -46,13 +46,13 @@ on conflict (slug) do nothing;
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
-  ('sushi-sake-maki', 'Sake Maki', 'Salmón rosado.', 22000, '', null, '{}'::text[], false, true, true, 1),
-  ('sushi-phila-maki', 'Phila Maki', 'Salmón rosado y queso Philadelphia.', 24000, '', null, '{}'::text[], false, true, true, 2),
-  ('sushi-maki-vegetariano', 'Maki Vegetariano', 'Variedad de vegetales del día.', 19000, '', null, '{}'::text[], false, true, true, 3),
-  ('sushi-california', 'California', 'Palta, pepino y kanikama.', 20000, '', null, '{}'::text[], false, true, true, 4),
-  ('sushi-new-york', 'New York', 'Salmón rosado y palta.', 28000, '', null, '{}'::text[], true, true, true, 5),
-  ('sushi-philadelphia', 'Philadelphia', 'Salmón rosado y queso Philadelphia.', 28000, '', null, '{}'::text[], false, true, true, 6),
-  ('sushi-philapalta', 'Philapalta', 'Salmón rosado, queso y palta.', 28000, '', null, '{}'::text[], false, true, true, 7)
+  ('sushi-sake-maki', 'Sake Maki', 'Salmón rosado.', 26000, '', null, '{}'::text[], false, true, true, 1),
+  ('sushi-phila-maki', 'Phila Maki', 'Salmón rosado y queso Philadelphia.', 28000, '', null, '{}'::text[], false, true, true, 2),
+  ('sushi-maki-vegetariano', 'Maki Vegetariano', 'Variedad de vegetales del día.', 22000, '', null, '{}'::text[], false, true, true, 3),
+  ('sushi-california', 'California', 'Palta, pepino y kanikama.', 27000, '', null, '{}'::text[], false, true, true, 4),
+  ('sushi-new-york', 'New York', 'Salmón rosado y palta.', 34000, '', null, '{}'::text[], true, true, true, 5),
+  ('sushi-philadelphia', 'Philadelphia', 'Salmón rosado y queso Philadelphia.', 34000, '', null, '{}'::text[], false, true, true, 6),
+  ('sushi-philapalta', 'Philapalta', 'Salmón rosado, queso y palta.', 34000, '', null, '{}'::text[], false, true, true, 7)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'sushi'
 on conflict (slug) do nothing;
@@ -61,34 +61,34 @@ on conflict (slug) do nothing;
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
-  ('roll-toga', 'Toga', 'Salmón, langostinos y queso Philadelphia, envuelto en palta y jalapeños.', 27000, '', null, '{}'::text[], false, true, true, 1),
-  ('roll-supremo', 'Supremo', 'Langostinos apanados y queso Philadelphia, envuelto en palta, mostaza y miel, batata frita.', 28000, '', null, '{}'::text[], true, true, true, 2),
-  ('roll-kyandi', 'Kyandi', 'Langostinos apanados, queso Philadelphia y palta, envuelto en salmón, miel, maracuyá y almendras.', 27700, '', null, '{}'::text[], false, true, true, 3),
-  ('roll-kamore', 'Kamore', 'Salmón fresco, queso Philadelphia y salmón en tempura, guacamole y sésamo.', 26000, '', null, '{}'::text[], false, true, true, 4),
-  ('roll-tuna', 'Tuna', 'Lomo de atún al natural, mayonesa y palta.', 23000, '', null, '{}'::text[], false, true, true, 5),
-  ('roll-shokuji', 'Shokuji', 'Salmón rosado, Philadelphia, ciboulette, palta y croqueta de camarón.', 28000, '', null, '{}'::text[], false, true, true, 6),
-  ('roll-tokubetsu', 'Tokubetsu', 'Langostino apanado, palta y Philadelphia, envuelto en salmón flambeado, guacamole y salsa de jengibre.', 28000, '', null, '{}'::text[], false, true, true, 7),
-  ('roll-umi', 'Umi', 'Sin arroz, tamago, Philadelphia, langostino apanado y palta, envuelto en salmón, almendras y maracuyá.', 27000, '', null, '{}'::text[], false, true, true, 8),
-  ('roll-hiyu', 'Hiyu', 'Salmón ahumado, Philadelphia, envuelto en mango con tamarindo, maracuyá, mango y sriracha.', 27000, '', null, '{}'::text[], false, true, true, 9),
-  ('roll-heiwa', 'Heiwa', 'Arroz, salmón ahumado y Philadelphia, envuelto en salmón fresco y huevas.', 27000, '', null, '{}'::text[], false, true, true, 10),
-  ('roll-amai', 'Amai', 'Langostinos apanados, Philadelphia y palta, envuelto en salmón fresco con teriyaki.', 26000, '', null, '{}'::text[], false, true, true, 11),
-  ('roll-fire-roll', 'Fire Roll', 'Langostinos apanados, queso y palta, envuelto en salmón fresco con azúcar flambeada.', 26000, '', null, '{}'::text[], false, true, true, 12),
-  ('roll-hani', 'Hani', 'Salmón en tempura y Philadelphia, envuelto en palta, reducción de miel y maracuyá.', 26000, '', null, '{}'::text[], false, true, true, 13),
-  ('roll-supaishi', 'Supaishi', 'Salmón en tempura, Philadelphia, cebolla de verdeo y tamago, salmón acevichado y langostino a la plancha.', 27000, '', null, '{}'::text[], false, true, true, 14),
-  ('roll-hachimitsu', 'Hachimitsu', 'Langostinos apanados, Philadelphia, envuelto en palta, mostaza y miel, batata frita.', 26000, '', null, '{}'::text[], false, true, true, 15),
-  ('roll-ebi-furai', 'Ebi Furai', 'Langostinos apanados, palta o queso Philadelphia.', 25000, '', null, array['Palta', 'Queso Philadelphia']::text[], false, true, true, 16),
-  ('roll-avocado', 'Avocado', 'Salmón fresco, queso Philadelphia, envuelto en palta.', 27000, '', null, '{}'::text[], false, true, true, 17),
-  ('roll-joakina', 'Joakina Roll', 'Langostinos apanados, salmón fresco, salmón en tempura y Philadelphia, envuelto en palta con miel y maracuyá.', 27000, '', null, '{}'::text[], true, true, true, 18),
-  ('roll-oishi', 'Oishi', 'Langostinos apanados y queso Philadelphia, envuelto en salmón ahumado.', 27000, '', null, '{}'::text[], false, true, true, 19),
-  ('roll-tamago', 'Tamago', 'Salmón fresco y Philadelphia, envuelto en tamago (omelette japonés).', 27000, '', null, '{}'::text[], false, true, true, 20),
-  ('roll-tamago-bis', 'Tamago Bis', 'Salmón, langostino cocido, Philadelphia y ciboulette, envuelto en tamago con maracuyá y miel.', 28000, '', null, '{}'::text[], false, true, true, 21),
-  ('roll-y-san', 'Y San', 'Langostinos apanados, Philadelphia, envuelto en salmón fresco, coronado con guacamole.', 25000, '', null, '{}'::text[], false, true, true, 22),
-  ('roll-avocado-dulce', 'Avocado Dulce', 'Langostinos apanados y Philadelphia, envuelto en palta con salsa teriyaki.', 25000, '', null, '{}'::text[], false, true, true, 23),
-  ('roll-tamasake', 'Tamasake', 'Salmón, Philadelphia y palta, envuelto en tamago, maracuyá, miel y batata frita. Sin arroz.', 27000, '', null, '{}'::text[], false, true, true, 24),
-  ('roll-nokunsei', 'Nokunsei', 'Salmón ahumado y queso Philadelphia.', 26000, '', null, '{}'::text[], false, true, true, 25),
-  ('roll-teyki', 'Teyki', 'Salmón en tempura, langostino cocido y palta, envuelto en salmón, batata frita y miel.', 26000, '', null, '{}'::text[], false, true, true, 26),
-  ('roll-smok', 'Smok', 'Salmón ahumado, Philadelphia y palta, envuelto en palta, salsa picante y togarashi.', 27000, '', null, '{}'::text[], false, true, true, 27),
-  ('roll-joku', 'Joku', 'Arroz, salmón fresco, langostino apanado, palta y Philadelphia, envuelto en pan, coronado con cebiche y jalapeño.', 27000, '', null, '{}'::text[], false, true, true, 28)
+  ('roll-toga', 'Toga', 'Salmón, langostinos y queso Philadelphia, envuelto en palta y jalapeños.', 34000, '', null, '{}'::text[], false, true, true, 1),
+  ('roll-supremo', 'Supremo', 'Langostinos apanados y queso Philadelphia, envuelto en palta, mostaza y miel, batata frita.', 37000, '', null, '{}'::text[], true, true, true, 2),
+  ('roll-kyandi', 'Kyandi', 'Langostinos apanados, queso Philadelphia y palta, envuelto en salmón, miel, maracuyá y almendras.', 34000, '', null, '{}'::text[], false, true, true, 3),
+  ('roll-kamore', 'Kamore', 'Salmón fresco, queso Philadelphia y salmón en tempura, guacamole y sésamo.', 34000, '', null, '{}'::text[], false, true, true, 4),
+  ('roll-tuna', 'Tuna', 'Lomo de atún al natural, mayonesa y palta.', 30000, '', null, '{}'::text[], false, true, true, 5),
+  ('roll-shokuji', 'Shokuji', 'Salmón rosado, Philadelphia, ciboulette, palta y croqueta de camarón.', 34000, '', null, '{}'::text[], false, true, true, 6),
+  ('roll-tokubetsu', 'Tokubetsu', 'Langostino apanado, palta y Philadelphia, envuelto en salmón flambeado, guacamole y salsa de jengibre.', 34000, '', null, '{}'::text[], false, true, true, 7),
+  ('roll-umi', 'Umi', 'Sin arroz, tamago, Philadelphia, langostino apanado y palta, envuelto en salmón, almendras y maracuyá.', 37000, '', null, '{}'::text[], false, true, true, 8),
+  ('roll-hiyu', 'Hiyu', 'Salmón ahumado, Philadelphia, envuelto en mango con tamarindo, maracuyá, mango y sriracha.', 34000, '', null, '{}'::text[], false, true, true, 9),
+  ('roll-heiwa', 'Heiwa', 'Arroz, salmón ahumado y Philadelphia, envuelto en salmón fresco y huevas.', 37000, '', null, '{}'::text[], false, true, true, 10),
+  ('roll-amai', 'Amai', 'Langostinos apanados, Philadelphia y palta, envuelto en salmón fresco con teriyaki.', 34000, '', null, '{}'::text[], false, true, true, 11),
+  ('roll-fire-roll', 'Fire Roll', 'Langostinos apanados, queso y palta, envuelto en salmón fresco con azúcar flambeada.', 34000, '', null, '{}'::text[], false, true, true, 12),
+  ('roll-hani', 'Hani', 'Salmón en tempura y Philadelphia, envuelto en palta, reducción de miel y maracuyá.', 34000, '', null, '{}'::text[], false, true, true, 13),
+  ('roll-supaishi', 'Supaishi', 'Salmón en tempura, Philadelphia, cebolla de verdeo y tamago, salmón acevichado y langostino a la plancha.', 37000, '', null, '{}'::text[], false, true, true, 14),
+  ('roll-hachimitsu', 'Hachimitsu', 'Langostinos apanados, Philadelphia, envuelto en palta, mostaza y miel, batata frita.', 31000, '', null, '{}'::text[], false, true, true, 15),
+  ('roll-ebi-furai', 'Ebi Furai', 'Langostinos apanados, palta o queso Philadelphia.', 28000, '', null, array['Palta', 'Queso Philadelphia']::text[], false, true, true, 16),
+  ('roll-avocado', 'Avocado', 'Salmón fresco, queso Philadelphia, envuelto en palta.', 34000, '', null, '{}'::text[], false, true, true, 17),
+  ('roll-joakina', 'Joakina Roll', 'Langostinos apanados, salmón fresco, salmón en tempura y Philadelphia, envuelto en palta con miel y maracuyá.', 37000, '', null, '{}'::text[], true, true, true, 18),
+  ('roll-oishi', 'Oishi', 'Langostinos apanados y queso Philadelphia, envuelto en salmón ahumado.', 31000, '', null, '{}'::text[], false, true, true, 19),
+  ('roll-tamago', 'Tamago', 'Salmón fresco y Philadelphia, envuelto en tamago (omelette japonés).', 34000, '', null, '{}'::text[], false, true, true, 20),
+  ('roll-tamago-bis', 'Tamago Bis', 'Salmón, langostino cocido, Philadelphia y ciboulette, envuelto en tamago con maracuyá y miel.', 37000, '', null, '{}'::text[], false, true, true, 21),
+  ('roll-y-san', 'Y San', 'Langostinos apanados, Philadelphia, envuelto en salmón fresco, coronado con guacamole.', 34000, '', null, '{}'::text[], false, true, true, 22),
+  ('roll-avocado-dulce', 'Avocado Dulce', 'Langostinos apanados y Philadelphia, envuelto en palta con salsa teriyaki.', 31000, '', null, '{}'::text[], false, true, true, 23),
+  ('roll-tamasake', 'Tamasake', 'Salmón, Philadelphia y palta, envuelto en tamago, maracuyá, miel y batata frita. Sin arroz.', 35000, '', null, '{}'::text[], false, true, true, 24),
+  ('roll-nokunsei', 'Nokunsei', 'Salmón ahumado y queso Philadelphia.', 31000, '', null, '{}'::text[], false, true, true, 25),
+  ('roll-teyki', 'Teyki', 'Salmón en tempura, langostino cocido y palta, envuelto en salmón, batata frita y miel.', 34000, '', null, '{}'::text[], false, true, true, 26),
+  ('roll-smok', 'Smok', 'Salmón ahumado, Philadelphia y palta, envuelto en palta, salsa picante y togarashi.', 34000, '', null, '{}'::text[], false, true, true, 27),
+  ('roll-joku', 'Joku', 'Arroz, salmón fresco, langostino apanado, palta y Philadelphia, envuelto en pan, coronado con cebiche y jalapeño.', 37000, '', null, '{}'::text[], false, true, true, 28)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'rolls'
 on conflict (slug) do nothing;
@@ -97,14 +97,14 @@ on conflict (slug) do nothing;
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
-  ('caliente-hiro', 'Hiro', 'Roll sin arroz con salmón, langostinos cocidos, queso y palta, en tempura, coronado con salsa de langostinos y cilantro.', 0, '', null, '{}'::text[], false, true, true, 1),
-  ('caliente-hiro-bis', 'Hiro Bis', 'Roll en tempura sin arroz, langostinos apanados y queso Philadelphia en salmón fresco y palta, coronado con ceviche de salmón.', 0, '', null, '{}'::text[], false, true, true, 2),
-  ('caliente-phila-caramel', 'Phila Caramel', 'Salmón y queso, apanado y frito, coronado con cebolla caramelizada.', 0, '', null, '{}'::text[], false, true, true, 3),
-  ('caliente-hotto-sebiche', 'Hotto Sebiche', 'Langostinos cocidos y queso Philadelphia, apanado y coronado con ceviche de salmón.', 0, '', null, '{}'::text[], false, true, true, 4),
-  ('caliente-chie', 'Chie', 'Salmón fresco y queso Philadelphia, frito en tempura y panko, coronado con guacamole. Sin pepino.', 0, '', null, '{}'::text[], false, true, true, 5),
-  ('caliente-eiko', 'Eiko', 'Salmón y queso Philadelphia, apanado, con salsa de langostinos y reducción de mostaza y miel.', 0, '', null, '{}'::text[], false, true, true, 6),
-  ('caliente-mayone', 'Mayone', 'Roll en tempura de langostinos apanados, arroz, pepinos en conserva, salmón acevichado y palta, acompañado de mayonesa picante.', 0, '', null, '{}'::text[], false, true, true, 7),
-  ('caliente-ebi-furai-fried', 'Ebi Furai Fried', 'Langostinos crocantes y queso Philadelphia, apanado, con salsa de mostaza y miel.', 0, '', null, '{}'::text[], false, true, true, 8)
+  ('caliente-hiro', 'Hiro', 'Roll sin arroz con salmón, langostinos cocidos, queso y palta, en tempura, coronado con salsa de langostinos y cilantro.', 34000, '', null, '{}'::text[], false, true, true, 1),
+  ('caliente-hiro-bis', 'Hiro Bis', 'Roll en tempura sin arroz, langostinos apanados y queso Philadelphia en salmón fresco y palta, coronado con ceviche de salmón.', 37000, '', null, '{}'::text[], false, true, true, 2),
+  ('caliente-phila-caramel', 'Phila Caramel', 'Salmón y queso, apanado y frito, coronado con cebolla caramelizada.', 34000, '', null, '{}'::text[], false, true, true, 3),
+  ('caliente-hotto-sebiche', 'Hotto Sebiche', 'Langostinos cocidos y queso Philadelphia, apanado y coronado con ceviche de salmón.', 34000, '', null, '{}'::text[], false, true, true, 4),
+  ('caliente-chie', 'Chie', 'Salmón fresco y queso Philadelphia, frito en tempura y panko, coronado con guacamole. Sin pepino.', 34000, '', null, '{}'::text[], false, true, true, 5),
+  ('caliente-eiko', 'Eiko', 'Salmón y queso Philadelphia, apanado, con salsa de langostinos y reducción de mostaza y miel.', 34000, '', null, '{}'::text[], false, true, true, 6),
+  ('caliente-mayone', 'Mayone', 'Roll en tempura de langostinos apanados, arroz, pepinos en conserva, salmón acevichado y palta, acompañado de mayonesa picante.', 37000, '', null, '{}'::text[], false, true, true, 7),
+  ('caliente-ebi-furai-fried', 'Ebi Furai Fried', 'Langostinos crocantes y queso Philadelphia, apanado, con salsa de mostaza y miel.', 31000, '', null, '{}'::text[], false, true, true, 8)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'calientes'
 on conflict (slug) do nothing;
@@ -113,10 +113,10 @@ on conflict (slug) do nothing;
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
-  ('niguiri-sake', 'Sake Niguiri', 'De salmón rosado premium.', 0, '', null, '{}'::text[], false, true, true, 1),
-  ('niguiri-shake-sashimi', 'Shake Sashimi', 'De salmón rosado premium.', 0, '', null, '{}'::text[], false, true, true, 2),
-  ('niguiri-smoki', 'Smoki Niguiri', 'De salmón ahumado.', 0, '', null, '{}'::text[], false, true, true, 3),
-  ('niguiri-enjo', 'Niguiri Enjo', 'De salmón ahumado, flambeado con aceite de trufas y togarashi.', 0, '', null, '{}'::text[], false, true, true, 4)
+  ('niguiri-sake', 'Sake Niguiri', 'De salmón rosado premium.', 30000, '', null, '{}'::text[], false, true, true, 1),
+  ('niguiri-shake-sashimi', 'Shake Sashimi', 'De salmón rosado premium.', 48000, '', null, '{}'::text[], false, true, true, 2),
+  ('niguiri-smoki', 'Smoki Niguiri', 'De salmón ahumado.', 30000, '', null, '{}'::text[], false, true, true, 3),
+  ('niguiri-enjo', 'Niguiri Enjo', 'De salmón ahumado, flambeado con aceite de trufas y togarashi.', 30000, '', null, '{}'::text[], false, true, true, 4)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'niguiris'
 on conflict (slug) do nothing;
@@ -125,11 +125,11 @@ on conflict (slug) do nothing;
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
-  ('geisha-tradicionales', 'Geishas Tradicionales', 'Láminas de salmón, queso Philadelphia y palta.', 0, '', null, '{}'::text[], false, true, true, 1),
-  ('geisha-joakina', 'Geisha Joakina', 'Láminas de salmón, queso Philadelphia y palta, coronadas con batatas fritas y maracuyá.', 0, '', null, '{}'::text[], false, true, true, 2),
-  ('geisha-hot', 'Geisha Hot', 'Láminas de salmón ahumado con palta, queso Philadelphia y langostinos apanados en su interior.', 0, '', null, '{}'::text[], false, true, true, 3),
-  ('geisha-ebi', 'Ebi Geisha', 'Láminas de salmón fresco, queso Philadelphia y palta, coronadas con langostinos a la plancha, sésamo y teriyaki.', 0, '', null, '{}'::text[], false, true, true, 4),
-  ('geisha-tiradito-de-salmon', 'Tiradito de Salmón', '', 0, '', null, '{}'::text[], false, true, true, 5)
+  ('geisha-tradicionales', 'Geishas Tradicionales', 'Láminas de salmón, queso Philadelphia y palta.', 31000, '', null, '{}'::text[], false, true, true, 1),
+  ('geisha-joakina', 'Geisha Joakina', 'Láminas de salmón, queso Philadelphia y palta, coronadas con batatas fritas y maracuyá.', 34000, '', null, '{}'::text[], false, true, true, 2),
+  ('geisha-hot', 'Geisha Hot', 'Láminas de salmón ahumado con palta, queso Philadelphia y langostinos apanados en su interior.', 37000, '', null, '{}'::text[], false, true, true, 3),
+  ('geisha-ebi', 'Ebi Geisha', 'Láminas de salmón fresco, queso Philadelphia y palta, coronadas con langostinos a la plancha, sésamo y teriyaki.', 39000, '', null, '{}'::text[], false, true, true, 4),
+  ('geisha-tiradito-de-salmon', 'Tiradito de Salmón', '', 34000, '', null, '{}'::text[], false, true, true, 5)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'geishas'
 on conflict (slug) do nothing;
