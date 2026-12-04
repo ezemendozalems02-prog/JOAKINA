@@ -22,7 +22,7 @@ const shape = (row) => ({ card: normalizeCard(row?.digital_card), info: { whatsa
 /** Sin Supabase: usa los datos que el panel guardó en este navegador. */
 function localData() {
   const d = read('joakina_data') ?? {}
-  return shape({ digital_card: d.digitalCard, whatsapp: d.info?.whatsapp ?? '541144445678', instagram: d.info?.instagram ?? '' })
+  return shape({ digital_card: d.digitalCard, whatsapp: d.info?.whatsapp ?? '5491155281143', instagram: d.info?.instagram ?? 'joakinasushi' })
 }
 
 /** Lo que se puede mostrar ya (caché o valores por defecto) y si hace falta refrescar. */

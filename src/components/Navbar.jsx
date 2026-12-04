@@ -8,8 +8,8 @@ import { useSite } from '../context/SiteContext'
 
 const ALL_LINKS = [
   { label: 'Inicio', to: '/' },
-  { label: 'Carta', to: '/menu' },
-  { label: 'Pedir online', to: '/takeaway' },
+  { label: 'Carta Salón', to: '/menu' },
+  { label: 'Pedido delivery o take away', to: '/takeaway' },
   { label: 'Reservas', to: '/contacto' },
   { label: 'Joakina Club', to: '/club' },
   { label: 'Nosotros', to: '/nosotros' },

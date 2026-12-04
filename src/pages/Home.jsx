@@ -9,6 +9,7 @@ import Photo from '../components/Photo'
 import Reveal from '../components/Reveal'
 import { ProductCard } from '../components/Product'
 import ClubPromo from '../components/ClubPromo'
+import PaymentNotice from '../components/PaymentNotice'
 import { useCart } from '../context/CartContext'
 import { allProducts, isPromoLive, toInt } from '../lib/pricing'
 
@@ -218,12 +219,15 @@ export default function Home() {
   return (
     <>
       <Hero image={data.images.hero} />
+      <PaymentNotice />
       <Banners banners={data.banners ?? []} />
       <Experience images={data.images} />
       <Featured menu={data.menu} />
+      <PaymentNotice />
       <Combos image={data.images.combinados} menu={data.menu} />
       {data.info.clubVisible && <ClubPromo />}
       <Promos promos={data.promos} menu={data.menu} />
+      <PaymentNotice />
       <Reservation image={data.images.reservas} />
     </>
   )

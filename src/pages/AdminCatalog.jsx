@@ -67,8 +67,8 @@ function VariantsEditor({ variants, onChange }) {
 }
 
 const CHANNELS = {
-  menu: { field: 'showMenu', title: 'Carta del local', short: 'la carta', page: '/menu', other: 'Carta delivery' },
-  delivery: { field: 'showDelivery', title: 'Carta delivery', short: 'delivery', page: '/takeaway', other: 'Carta del local' },
+  menu: { field: 'showMenu', title: 'Carta Salón', short: 'la Carta Salón', page: '/menu', other: 'Pedido delivery o take away' },
+  delivery: { field: 'showDelivery', title: 'Pedido delivery o take away', short: 'delivery', page: '/takeaway', other: 'Carta Salón' },
 }
 
 /** Interruptor «aparece en …» de cada plato. */
@@ -98,7 +98,7 @@ function ProductEditor({ item, categories, catKey, onChange, onMove, onDelete, o
         <Toggle on={visible} onClick={() => set('visible', !visible)} labels={['● Visible', '○ Oculto']} title="Mostrar u ocultar en la carta" />
         <Toggle on={item.available !== false} onClick={() => set('available', item.available === false)} labels={['● Con stock', '○ Sin stock hoy']} title="Si no hay stock se ve en la carta pero no se puede pedir" />
         <span role="group" aria-label={`Dónde aparece ${item.name}`} style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
-          <ChannelChip on={item.showMenu !== false} onClick={() => set('showMenu', item.showMenu === false)} label="Carta" />
+          <ChannelChip on={item.showMenu !== false} onClick={() => set('showMenu', item.showMenu === false)} label="Salón" />
           <ChannelChip on={item.showDelivery !== false} onClick={() => set('showDelivery', item.showDelivery === false)} label="Delivery" />
         </span>
         <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontFamily: f.sans, fontSize: 12, color: C.subtle, cursor: 'pointer', padding: '0 6px' }}>
@@ -181,7 +181,7 @@ export function MenuEditor({ channel = 'menu' }) {
   return (
     <div>
       <SectionHeader eyebrow="Contenido" title={ch.title}
-        subtitle={`${total} de ${everything.length} platos aparecen en ${ch.short} (${ch.page}). Con los botones «Carta» y «Delivery» de cada plato elegís dónde se muestra: en una, en la otra o en las dos. Precio, foto y stock son los mismos en ambas. ${dbMode ? 'Al guardar, los cambios se ven en la web al instante.' : 'Modo local: los cambios quedan en este navegador.'}`}
+        subtitle={`${total} de ${everything.length} platos aparecen en ${ch.short} (${ch.page}). Con los botones «Salón» y «Delivery» de cada plato elegís dónde se muestra: en una, en la otra o en las dos. Precio, foto y stock son los mismos en ambas. ${dbMode ? 'Al guardar, los cambios se ven en la web al instante.' : 'Modo local: los cambios quedan en este navegador.'}`}
         action={<SaveBar dirty={dirty} saving={saver.saving} onSave={save} onDiscard={discard} text="Guardar" />} />
       <SaveError error={saver.error} />
 
@@ -250,7 +250,7 @@ export function MenuEditor({ channel = 'menu' }) {
             <ImgInput label="Foto (opcional)" value={newItem.image} onChange={(v) => setNewItem((s) => ({ ...s, image: v }))} folder="productos" />
             <p style={{ ...label, marginBottom: 8 }}>Aparece en</p>
             <div style={{ display: 'flex', gap: 6, marginBottom: 18 }}>
-              <ChannelChip on={newItem.showMenu} onClick={() => setNewItem((v) => ({ ...v, showMenu: !v.showMenu }))} label="Carta" />
+              <ChannelChip on={newItem.showMenu} onClick={() => setNewItem((v) => ({ ...v, showMenu: !v.showMenu }))} label="Salón" />
               <ChannelChip on={newItem.showDelivery} onClick={() => setNewItem((v) => ({ ...v, showDelivery: !v.showDelivery }))} label="Delivery" />
             </div>
             <div style={{ display: 'flex', gap: 10 }}>

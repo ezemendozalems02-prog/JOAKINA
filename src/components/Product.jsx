@@ -12,7 +12,8 @@ function useAddToCart(product) {
   const { add } = useCart()
   const { data } = useSite()
   const variants = activeVariants(product)
-  const [variantId, setVariantId] = useState(variants[0]?.id ?? '')
+  // Arranca en la primera opción con precio (ej. la dupla, si las 6 unidades todavía no tienen precio).
+  const [variantId, setVariantId] = useState((variants.find((v) => toInt(v.price) > 0) ?? variants[0])?.id ?? '')
   const [choice, setChoice] = useState(product.choices?.[0] ?? '')
   const [picked, setPicked] = useState([])
   const [added, setAdded] = useState(false)
@@ -61,15 +62,15 @@ function Chips({ label, options, value, onChange }) {
   )
 }
 
-function Options({ product, state }) {
+function Options({ product, state, viewOnly = false }) {
   const prices = new Set(state.variants.map((v) => toInt(v.price)))
-  const variantOpts = state.variants.map((v) => ({ value: v.id, label: prices.size > 1 ? `${v.name} · ${formatPrice(v.price)}` : v.name }))
+  const variantOpts = state.variants.map((v) => ({ value: v.id, label: prices.size > 1 ? `${v.name} · ${toInt(v.price) > 0 ? formatPrice(v.price) : 'Consultar'}` : v.name }))
   const choiceOpts = (product.choices ?? []).map((c) => ({ value: c, label: c }))
   return (
     <>
       <Chips label={`Opción de ${product.name}`} options={variantOpts} value={state.variantId} onChange={state.setVariantId} />
       <Chips label={`Elegí para ${product.name}`} options={choiceOpts} value={state.choice} onChange={state.setChoice} />
-      <Addons product={product} state={state} />
+      {!viewOnly && <Addons product={product} state={state} />}
     </>
   )
 }
@@ -151,11 +152,13 @@ export function ProductCard({ product, category }) {
 }
 
 /** Fila horizontal: carta y pedido online, pensada para recorrer con el pulgar. */
-export function ProductRow({ product, category }) {
+/** `viewOnly`: Carta Salón, sólo para ver (sin agregar al pedido ni adicionales). */
+export function ProductRow({ product, category, viewOnly = false }) {
   const state = useAddToCart(product)
   return (
-    <article className={`prow ${state.soldOut ? 'is-soldout' : ''}`}>
-      <Photo className="prow__media" src={product.image} alt={product.name} label={product.name} sizes="(max-width: 700px) 112px, 180px" />
+    <article className={`prow ${state.soldOut ? 'is-soldout' : ''} ${product.image ? '' : 'prow--text'}`}>
+      {/* Sin foto (bebidas, vinos, adicionales): fila de texto, sin recuadro vacío. */}
+      {product.image && <Photo className="prow__media" src={product.image} alt={product.name} label={product.name} sizes="(max-width: 700px) 112px, 180px" />}
       <div className="prow__body">
         <div className="prow__head">
           <h3>{product.name}</h3>
@@ -163,15 +166,15 @@ export function ProductRow({ product, category }) {
         </div>
         {(product.units || category) && <p className="units">{[category, product.units].filter(Boolean).join(' · ')}</p>}
         {product.description && <p className="desc">{product.description}</p>}
-        <Options product={product} state={state} />
-        <AddButton state={state} name={product.name} />
+        <Options product={product} state={state} viewOnly={viewOnly} />
+        {!viewOnly && <AddButton state={state} name={product.name} />}
       </div>
     </article>
   )
 }
 
 /** Pieza grande: combinados, con la bandeja como protagonista. */
-export function ComboFeature({ product, index }) {
+export function ComboFeature({ product, index, viewOnly = false }) {
   const state = useAddToCart(product)
   return (
     <article className={`combo ${index % 2 ? 'combo--flip' : ''}`}>
@@ -183,10 +186,10 @@ export function ComboFeature({ product, index }) {
         <h3>{product.name}</h3>
         <p className="units">{product.units}</p>
         <p className="desc">{product.description}</p>
-        <Options product={product} state={state} />
+        <Options product={product} state={state} viewOnly={viewOnly} />
         <div className="combo__foot">
           <Price state={state} lg />
-          <AddButton state={state} name={`combinado ${product.name} ${product.units}`.trim()} />
+          {!viewOnly && <AddButton state={state} name={`combinado ${product.name} ${product.units}`.trim()} />}
         </div>
       </div>
     </article>

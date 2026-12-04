@@ -1,28 +1,28 @@
 import { PAYMENTS, PAYMENT_NOTE, catalogToMenu } from './catalog.js'
 
 /** Cambia cuando cambia la estructura de la carta: descarta cartas viejas guardadas en el navegador. */
-export const CATALOG_VERSION = 4
+export const CATALOG_VERSION = 6
 
 export const DEFAULT_DATA = {
   catalogVersion: CATALOG_VERSION,
   info: {
     name: 'JOAKINA SUSHI',
     tagline: 'Sushi Art · Japanese Experience',
-    address: 'Thames 1786, Palermo, CABA',
-    phone: '11 4444-5678',
-    whatsapp: '541144445678',
-    instagram: '',
-    facebook: '',
+    address: 'Ricardo Balbín 2670, Ciudad Jardín, El Palomar',
+    phone: '11 7395-3800',
+    whatsapp: '5491155281143',
+    instagram: 'joakinasushi',
+    facebook: 'joakinasushibar',
     hours: [
-      { day: 'Martes a Domingo', time: '09:00 — 00:00' },
+      { day: 'Martes a Domingo', time: '19:00 — 00:00' },
       { day: 'Lunes', time: 'Cerrado' },
     ],
-    mapsUrl: 'https://maps.google.com/?q=Thames+1786+Palermo+Buenos+Aires',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Ricardo+Balb%C3%ADn+2670%2C+Ciudad+Jard%C3%ADn%2C+El+Palomar',
     payments: PAYMENTS,
     paymentNote: PAYMENT_NOTE,
     // Joakina Club oculto por el momento: la web muestra "Próximamente". Se activa desde el panel.
     clubVisible: false,
-    reservationTimes: '09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00, 21:00, 22:00',
+    reservationTimes: '19:00, 19:30, 20:00, 20:30, 21:00, 21:30, 22:00, 22:30, 23:00, 23:30',
   },
 
   // Delivery y take away: se configuran en el panel. Los valores vacíos no se muestran al cliente.
@@ -44,7 +44,7 @@ export const DEFAULT_DATA = {
   // Horario por día (0 = domingo). Con esto se arma el texto de horarios y se bloquean reservas en días cerrados.
   businessHours: [
     { weekday: 1, closed: true, opens: '', closes: '' },
-    ...[2, 3, 4, 5, 6, 0].map((weekday) => ({ weekday, closed: false, opens: '09:00', closes: '00:00' })),
+    ...[2, 3, 4, 5, 6, 0].map((weekday) => ({ weekday, closed: false, opens: '19:00', closes: '00:00' })),
   ],
 
   // Promociones: si tienen producto y precio promo, ese precio se aplica al pedirlo.

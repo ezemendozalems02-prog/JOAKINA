@@ -12,6 +12,7 @@ import * as db from '../lib/db'
 import { useClub } from '../club/ClubContext'
 import { previewOrderPoints } from '../club/store'
 import { CartLine } from '../components/Cart'
+import PaymentNotice from '../components/PaymentNotice'
 import ModeSwitch from '../components/ModeSwitch'
 import { WhatsAppIcon } from '../components/icons'
 
@@ -194,7 +195,8 @@ export default function Checkout() {
               </label>
             ))}
           </div>
-          <p className="hint">{[info.paymentNote, 'El pago se coordina con el local al confirmar por WhatsApp.'].filter(Boolean).join(' ')}</p>
+          <PaymentNotice compact />
+          <p className="hint">El pago se coordina con el local al confirmar por WhatsApp.</p>
           <label>Aclaraciones (opcional)<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
         </fieldset>
 

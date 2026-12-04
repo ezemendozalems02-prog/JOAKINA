@@ -65,7 +65,7 @@ export function instagramHref(value) {
 export function actionHref(action, info = {}) {
   switch (action.id) {
     case 'review':
-      return String(action.url ?? '').trim() || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Joakina Sushi')}`
+      return String(action.url ?? '').trim() || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Joakina Sushi, Ricardo Balbín 2670, El Palomar')}`
     case 'whatsapp': {
       const phone = digits(action.phone) || digits(info.whatsapp)
       if (!phone) return ''

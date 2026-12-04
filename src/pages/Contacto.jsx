@@ -1,7 +1,7 @@
 import { Clock, MapPin, Phone } from 'lucide-react'
 import { useSite } from '../context/SiteContext'
 import { useTitle } from '../lib/useTitle'
-import { whatsappUrl } from '../lib/format'
+import { telHref, whatsappUrl } from '../lib/format'
 import PageHero from '../components/PageHero'
 import Reveal from '../components/Reveal'
 import BookingDemo from '../components/BookingDemo'
@@ -27,7 +27,7 @@ export default function Contacto() {
             <ul className="info-list">
               <li><Clock size={19} strokeWidth={1.2} /><div>{info.hours.map((h) => <p key={h.day}>{h.day} <b>{h.time}</b></p>)}</div></li>
               <li><MapPin size={19} strokeWidth={1.2} /><a href={info.mapsUrl} target="_blank" rel="noopener noreferrer">{info.address}</a></li>
-              <li><Phone size={19} strokeWidth={1.2} /><a href={`tel:+${info.whatsapp}`}>{info.phone}</a></li>
+              <li><Phone size={19} strokeWidth={1.2} /><a href={telHref(info.phone)}>{info.phone}</a></li>
               <li><WhatsAppIcon size={19} /><a href={whatsappUrl(info.whatsapp)} target="_blank" rel="noopener noreferrer">Escribinos por WhatsApp</a></li>
             </ul>
             <iframe className="map" title="Ubicación de Joakina Sushi" loading="lazy"

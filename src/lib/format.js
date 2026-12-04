@@ -4,6 +4,8 @@ export const whatsappUrl = (number, text) =>
   `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
 export const instagramUrl = (handle) => `https://instagram.com/${handle}`
+/** Teléfono fijo argentino («11 7395-3800») → enlace para llamar. */
+export const telHref = (phone) => { const d = String(phone ?? '').replace(/\D/g, ''); return d ? `tel:+${d.startsWith('54') ? d : `54${d.replace(/^0/, '')}`}` : '' }
 
 export const splitList = (value) =>
   (Array.isArray(value) ? value : String(value || '').split(','))

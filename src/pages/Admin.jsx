@@ -652,8 +652,8 @@ function ReservasEditor() {
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard',    icon: LayoutDashboard },
-  { id: 'menu',      label: 'Carta del local', icon: UtensilsCrossed },
-  { id: 'delivery',  label: 'Carta delivery',  icon: ShoppingBag },
+  { id: 'menu',      label: 'Carta Salón', icon: UtensilsCrossed },
+  { id: 'delivery',  label: 'Pedido delivery o take away',  icon: ShoppingBag },
   { id: 'promos',    label: 'Promos',       icon: Tag },
   { id: 'fotos',     label: 'Gestor de imágenes', icon: ImageIcon },
   { id: 'portada',   label: 'Banners y portada',  icon: Megaphone },

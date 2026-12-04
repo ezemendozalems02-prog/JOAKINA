@@ -28,11 +28,11 @@ let products = 0
 let options = 0
 for (const c of CATALOG) {
   push(`-- ${c.name} (${c.products.length})`)
-  push('insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, sort)')
-  push(`select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.sort`)
+  push('insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)')
+  push(`select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort`)
   push('from (values')
-  push(c.products.map((p, i) => `  (${q(p.slug)}, ${q(p.name)}, ${q(p.description ?? '')}, ${p.price}, ${q(p.units ?? '')}, ${q(p.image ?? null)}, ${arr(p.choices)}, ${!!p.featured}, ${i + 1})`).join(',\n'))
-  push(') as v (slug, name, description, price, units, image_url, choices, featured, sort)')
+  push(c.products.map((p, i) => `  (${q(p.slug)}, ${q(p.name)}, ${q(p.description ?? '')}, ${p.price}, ${q(p.units ?? '')}, ${q(p.image ?? null)}, ${arr(p.choices)}, ${!!p.featured}, ${p.menu !== false}, ${p.delivery ?? c.delivery !== false}, ${i + 1})`).join(',\n'))
+  push(') as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)')
   push(`join public.categories c on c.slug = ${q(c.slug)}`)
   push('on conflict (slug) do nothing;', '')
   products += c.products.length
