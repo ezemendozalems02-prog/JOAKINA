@@ -237,18 +237,21 @@ from (values
 join public.categories c on c.slug = 'vinos-rosados'
 on conflict (slug) do nothing;
 
--- Vinos blancos (8)
+-- Vinos blancos (11)
 insert into public.products (slug, category_id, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 select v.slug, c.id, v.name, v.description, v.price, v.units, v.image_url, v.choices, v.featured, v.in_menu, v.in_delivery, v.sort
 from (values
   ('blanco-portillo-chardonnay', 'Portillo Chardonnay', 'Chardonnay · Bodega Salentein', 19000, '', null, '{}'::text[], false, true, true, 1),
   ('blanco-santa-julia-chardonnay', 'Santa Julia Chardonnay', 'Chardonnay · Bodega Santa Julia', 15000, '', null, '{}'::text[], false, true, true, 2),
   ('blanco-emilia-chardonnay', 'Emilia Chardonnay', 'Chardonnay · Bodega Nieto Senetiner', 19000, '', null, '{}'::text[], false, true, true, 3),
-  ('blanco-emilia-sauvignon', 'Emilia Sauvignon Blanc', 'Sauvignon Blanc · Bodega Nieto Senetiner', 19000, '', null, '{}'::text[], false, true, true, 4),
-  ('blanco-santa-julia-sauvignon', 'Santa Julia Sauvignon Blanc', 'Sauvignon Blanc · Bodega Santa Julia', 15000, '', null, '{}'::text[], false, true, true, 5),
-  ('blanco-santa-julia-torrontes', 'Santa Julia Torrontés', 'Torrontés · Bodega Santa Julia', 15000, '', null, '{}'::text[], false, true, true, 6),
-  ('blanco-santa-julia-chenin', 'Santa Julia Chenin', 'Dulce · Bodega Santa Julia', 21000, '', null, '{}'::text[], false, true, true, 7),
-  ('blanco-santa-julia-tardio', 'Santa Julia Tardío', 'Dulce · Bodega Santa Julia', 14000, '500 ml', null, '{}'::text[], false, true, true, 8)
+  ('blanco-catena-dv-chardonnay', 'Catena DV Chardonnay', 'Chardonnay · Bodega Catena Zapata', 30000, '', null, '{}'::text[], false, true, true, 4),
+  ('blanco-luigi-bosca-chardonnay', 'Luigi Bosca Chardonnay', 'Chardonnay · Bodega Luigi Bosca', 26000, '', null, '{}'::text[], false, true, true, 5),
+  ('blanco-la-linda-chardonnay', 'La Linda Chardonnay', 'Chardonnay · Bodega Luigi Bosca', 24000, '', null, '{}'::text[], false, true, true, 6),
+  ('blanco-emilia-sauvignon', 'Emilia Sauvignon Blanc', 'Sauvignon Blanc · Bodega Nieto Senetiner', 19000, '', null, '{}'::text[], false, true, true, 7),
+  ('blanco-santa-julia-sauvignon', 'Santa Julia Sauvignon Blanc', 'Sauvignon Blanc · Bodega Santa Julia', 15000, '', null, '{}'::text[], false, true, true, 8),
+  ('blanco-santa-julia-torrontes', 'Santa Julia Torrontés', 'Torrontés · Bodega Santa Julia', 15000, '', null, '{}'::text[], false, true, true, 9),
+  ('blanco-santa-julia-chenin', 'Santa Julia Chenin', 'Dulce · Bodega Santa Julia', 21000, '', null, '{}'::text[], false, true, true, 10),
+  ('blanco-santa-julia-tardio', 'Santa Julia Tardío', 'Dulce · Bodega Santa Julia', 14000, '500 ml', null, '{}'::text[], false, true, true, 11)
 ) as v (slug, name, description, price, units, image_url, choices, featured, in_menu, in_delivery, sort)
 join public.categories c on c.slug = 'vinos-blancos'
 on conflict (slug) do nothing;
