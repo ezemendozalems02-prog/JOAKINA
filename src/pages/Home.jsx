@@ -51,7 +51,7 @@ function Hero({ image }) {
 
 function Experience({ images }) {
   const blocks = [
-    { n: '01', title: 'Sushi Art', text: 'La esencia de nuestra propuesta.', image: images.experience1, Icon: Fish, to: '/menu#combinados' },
+    { n: '01', title: 'Sushi Clásico', text: 'La esencia de nuestra propuesta.', image: images.experience1, Icon: Fish, to: '/menu#sushi' },
     { n: '02', title: 'Combinados', text: 'Selecciones pensadas para compartir.', image: images.experience2, Icon: Layers, to: '/menu#combinados' },
     { n: '03', title: 'Cocina japonesa', text: 'Sabores, texturas y preparaciones especiales.', image: images.experience3, Icon: ChefHat, to: '/menu#principales' },
   ]

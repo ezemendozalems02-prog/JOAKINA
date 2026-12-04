@@ -8,27 +8,22 @@
 const KEY = 'joakina_reservations'
 const STAY = 120 // minutos que una reserva ocupa la mesa
 
-export const TABLES = [
-  { id: 'M1', n: 1, label: 'Mesa 1', seats: 2 },
-  { id: 'M2', n: 2, label: 'Mesa 2', seats: 2 },
-  { id: 'M3', n: 3, label: 'Mesa 3', seats: 2 },
-  { id: 'M4', n: 4, label: 'Mesa 4', seats: 2 },
-  { id: 'M5', n: 5, label: 'Mesa 5', seats: 4 },
-  { id: 'M6', n: 6, label: 'Mesa 6', seats: 4 },
-  { id: 'M7', n: 7, label: 'Mesa 7', seats: 4 },
-  { id: 'M8', n: 8, label: 'Mesa 8', seats: 6 },
-  { id: 'M9', n: 9, label: 'Mesa 9', seats: 6 },
-  { id: 'M10', n: 10, label: 'Mesa 10', seats: 10 },
+/**
+ * Salón: 21 mesas, 68 lugares (aprox. 60 a 70 personas).
+ * La distribución física no importa para reservar: alcanza con la capacidad de cada mesa.
+ */
+const SIZES = [...Array(10).fill(2), ...Array(9).fill(4), 6, 6]
+export const TABLES = SIZES.map((seats, i) => ({ id: `M${i + 1}`, n: i + 1, label: `Mesa ${i + 1}`, seats }))
+
+// Grupos grandes: se unen mesas. Las uniones comparten mesas, así que no se pueden reservar a la vez.
+export const CUSTOM_TABLES = [
+  { id: 'MG', label: 'Mesa a medida (hasta 12)', seats: 12, members: ['M20', 'M21'] },
+  { id: 'MX', label: 'Mesa a medida (hasta 16)', seats: 16, members: ['M19', 'M20', 'M21'] },
 ]
-
-/** Cómo se acomodan las mesas en el plano, fila por fila. */
-export const PLAN_ROWS = [['M1', 'M2', 'M3', 'M4'], ['M5', 'M6', 'M7'], ['M8', 'M9'], ['M10']]
-
-// Para grupos grandes se unen la Mesa 9 y la Mesa 10.
-export const CUSTOM_TABLE = { id: 'MX', label: 'Mesa a medida', seats: 16, members: ['M9', 'M10'] }
 export const MAX_PARTY = 16
 
-const ALL = [...TABLES, CUSTOM_TABLE]
+const ALL = [...TABLES, ...CUSTOM_TABLES]
+export const ALL_TABLES = ALL
 export const tableById = (id) => ALL.find((t) => t.id === id)
 const members = (table) => table.members ?? [table.id]
 

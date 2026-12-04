@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSite } from '../context/SiteContext'
 import { formatPrice } from '../lib/format'
 import { ACTIVE, MODE_LABEL, NEXT, deleteOrder, loadOrders, replaceOrders, setOrderStatus, statusLabel } from '../lib/orders'
-import { TABLES, CUSTOM_TABLE, deleteReservation, loadReservations, setReservationStatus, tableById, toISO } from '../lib/reservations'
+import { ALL_TABLES, deleteReservation, loadReservations, setReservationStatus, tableById, toISO } from '../lib/reservations'
 import { hasDb } from '../lib/supabase'
 import * as db from '../lib/db'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -538,7 +538,6 @@ function PedidosEditor() {
 
 // ── RESERVAS ──────────────────────────────────────────────
 const RES_STATUS = { pendiente: 'Pendiente', confirmada: 'Confirmada', cancelada: 'Cancelada', completada: 'Completada' }
-const ALL_TABLES = [...TABLES, CUSTOM_TABLE]
 const EMPTY_RES = () => ({ date: toISO(new Date()), time: '20:00', tableId: 'M1', party: 2, name: '', phone: '', notes: '', status: 'confirmada' })
 
 function ReservationForm({ initial, times, onSave, onCancel, title }) {

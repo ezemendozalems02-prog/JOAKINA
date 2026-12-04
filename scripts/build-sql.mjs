@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { CATALOG } from '../src/data/catalog.js'
 import { DEFAULT_DATA } from '../src/data/siteData.js'
-import { TABLES, CUSTOM_TABLE } from '../src/lib/reservations.js'
+import { ALL_TABLES } from '../src/lib/reservations.js'
 
 const q = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replace(/'/g, "''")}'`)
 const arr = (list) => (list?.length ? `array[${list.map(q).join(', ')}]::text[]` : `'{}'::text[]`)
@@ -70,9 +70,9 @@ push('on conflict (weekday) do nothing;', '')
 
 push('insert into public.delivery_settings (id) values (1) on conflict (id) do nothing;', '')
 
-push('-- Mesas del salón (la mesa a medida une la 9 y la 10)')
+push('-- Mesas del salón (las mesas a medida unen mesas para grupos grandes)')
 push('insert into public.dining_tables (id, label, seats, members, sort) values')
-push([...TABLES, CUSTOM_TABLE].map((t, i) => `  (${q(t.id)}, ${q(t.label)}, ${t.seats}, ${arr(t.members)}, ${i + 1})`).join(',\n'))
+push(ALL_TABLES.map((t, i) => `  (${q(t.id)}, ${q(t.label)}, ${t.seats}, ${arr(t.members)}, ${i + 1})`).join(',\n'))
 push('on conflict (id) do nothing;', '')
 
 writeFileSync('supabase/sql/05_seed.sql', out.join('\n'))

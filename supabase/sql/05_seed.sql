@@ -370,17 +370,29 @@ on conflict (weekday) do nothing;
 
 insert into public.delivery_settings (id) values (1) on conflict (id) do nothing;
 
--- Mesas del salón (la mesa a medida une la 9 y la 10)
+-- Mesas del salón (las mesas a medida unen mesas para grupos grandes)
 insert into public.dining_tables (id, label, seats, members, sort) values
   ('M1', 'Mesa 1', 2, '{}'::text[], 1),
   ('M2', 'Mesa 2', 2, '{}'::text[], 2),
   ('M3', 'Mesa 3', 2, '{}'::text[], 3),
   ('M4', 'Mesa 4', 2, '{}'::text[], 4),
-  ('M5', 'Mesa 5', 4, '{}'::text[], 5),
-  ('M6', 'Mesa 6', 4, '{}'::text[], 6),
-  ('M7', 'Mesa 7', 4, '{}'::text[], 7),
-  ('M8', 'Mesa 8', 6, '{}'::text[], 8),
-  ('M9', 'Mesa 9', 6, '{}'::text[], 9),
-  ('M10', 'Mesa 10', 10, '{}'::text[], 10),
-  ('MX', 'Mesa a medida', 16, array['M9', 'M10']::text[], 11)
+  ('M5', 'Mesa 5', 2, '{}'::text[], 5),
+  ('M6', 'Mesa 6', 2, '{}'::text[], 6),
+  ('M7', 'Mesa 7', 2, '{}'::text[], 7),
+  ('M8', 'Mesa 8', 2, '{}'::text[], 8),
+  ('M9', 'Mesa 9', 2, '{}'::text[], 9),
+  ('M10', 'Mesa 10', 2, '{}'::text[], 10),
+  ('M11', 'Mesa 11', 4, '{}'::text[], 11),
+  ('M12', 'Mesa 12', 4, '{}'::text[], 12),
+  ('M13', 'Mesa 13', 4, '{}'::text[], 13),
+  ('M14', 'Mesa 14', 4, '{}'::text[], 14),
+  ('M15', 'Mesa 15', 4, '{}'::text[], 15),
+  ('M16', 'Mesa 16', 4, '{}'::text[], 16),
+  ('M17', 'Mesa 17', 4, '{}'::text[], 17),
+  ('M18', 'Mesa 18', 4, '{}'::text[], 18),
+  ('M19', 'Mesa 19', 4, '{}'::text[], 19),
+  ('M20', 'Mesa 20', 6, '{}'::text[], 20),
+  ('M21', 'Mesa 21', 6, '{}'::text[], 21),
+  ('MG', 'Mesa a medida (hasta 12)', 12, array['M20', 'M21']::text[], 22),
+  ('MX', 'Mesa a medida (hasta 16)', 16, array['M19', 'M20', 'M21']::text[], 23)
 on conflict (id) do nothing;
